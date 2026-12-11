@@ -11,7 +11,7 @@ State lives in hooks, markup in components, placement in the layout files.
 | `src/components/common/` | Pieces shared by both workspaces |
 | `src/hooks/` | Player, loop bounds, loading, export and batch queue logic |
 | `src/styles/` | `tokens` (default theme), `base`, `controls`, `layout`, `components`, `responsive`, `themes` |
-| `src/theme/`, `src/hooks/useTheme.ts` | The list of themes and the hook that reads and sets the active one |
+| `src/theme/`, `src/hooks/useTheme.ts`, `src/hooks/useTools.ts` | Themes, optional tools, and the hooks that read and set them |
 
 ## Changing the UI layout
 
@@ -73,3 +73,17 @@ another tab). The picker is `components/ThemePicker.tsx`.
   with the full token list to `themes.css`, and add its canvas colour to the
   theme test in `tests/browser/workflows.spec.ts`. Every text/background
   pair needs a contrast of at least 4.5:1; the test runs axe in each theme.
+
+## Tools
+
+Tools are optional features any theme can turn on (`theme/tools.ts`). Each
+theme lists the tools it turns on by default (`THEMES[].tools`); a person's
+own choice, made in the picker's Tools section, overrides that default and is
+kept across themes until they press "Use theme defaults". Read a tool's state
+with `useToolEnabled(id)`.
+
+- **Frame ruler** (on by default in Instrument): the waveform's time band
+  becomes a ruler with seconds and frame numbers. Ticks always land on whole
+  frames; steps are round in seconds when that is a whole number of frames,
+  otherwise round in frames (`components/waveform/ruler.ts`, unit-tested in
+  `tests/ruler.test.mjs`). The canvas has `data-frame-ruler="on|off"`.

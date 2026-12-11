@@ -49,6 +49,7 @@
 
   /* Waveform canvas. */
   --color-wave-bg: #080e1b;
+  --color-wave-ruler-bg: #0d1628;
   --color-wave-grid: #1c2a42;
   --color-wave-label: #a9b6ce;
   --color-wave-channel-label: #d9e2f4;
@@ -57,5 +58,6 @@
   --color-wave-shade: rgba(3, 7, 18, 0.6);
   --color-loop-in: #34d399;
   --color-loop-out: #22d3ee;
+  --color-loop-ink: #04201c;
   --color-playhead: #fb7185;
 }
