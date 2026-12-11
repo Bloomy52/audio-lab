@@ -56,10 +56,12 @@ export function drawWaveform(
     const mid = bandTop + height / 2;
     const data = buffer.getChannelData(ch);
     const perPixel = (visible * buffer.sampleRate) / w;
-    ctx.strokeStyle = theme.channels[ch === 0 ? 0 : 1];
+    // "fill" draws one column per pixel; "bars" one 2px bar per 3px.
+    const col = theme.style === "bars" ? 3 : 1;
+    ctx.strokeStyle = ctx.fillStyle = theme.channels[ch === 0 ? 0 : 1];
     ctx.lineWidth = 1;
     ctx.beginPath();
-    for (let x = 0; x < w; x++) {
+    for (let x = 0; x < w; x += col) {
       const first = Math.max(
         0,
         Math.floor((origin + (x / w) * visible) * buffer.sampleRate),
@@ -68,13 +70,23 @@ export function drawWaveform(
         buffer.length,
         Math.max(
           first + 1,
-          Math.ceil((origin + ((x + 1) / w) * visible) * buffer.sampleRate),
+          Math.ceil((origin + ((x + col) / w) * visible) * buffer.sampleRate),
         ),
       );
-      const { min, max } = peakRange(cache[ch], data, first, last, perPixel);
-      if (min <= max) {
-        ctx.moveTo(x, mid - max * height * 0.42);
-        ctx.lineTo(x, mid - min * height * 0.42 + 0.5);
+      const { min, max } = peakRange(
+        cache[ch],
+        data,
+        first,
+        last,
+        perPixel * col,
+      );
+      if (min > max) continue;
+      const y = mid - max * height * 0.42;
+      const bottom = mid - min * height * 0.42 + 0.5;
+      if (col > 1) ctx.fillRect(x, y, col - 1, Math.max(1, bottom - y));
+      else {
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, bottom);
       }
     }
     ctx.stroke();
@@ -84,10 +96,11 @@ export function drawWaveform(
   ctx.fillStyle = theme.outsideLoop;
   ctx.fillRect(0, top, Math.max(0, a), h - top);
   ctx.fillRect(Math.max(0, b), top, w - Math.max(0, b), h - top);
-  // Each handle is a line with a labelled tab just below the time band. The
-  // In tab opens into the loop to the right, the Out tab to the left, and
-  // both stay inside the canvas at the edges.
-  // A handle scrolled out of view is not drawn, rather than pinned to an edge.
+  // Each handle is a full-height line plus a theme-chosen marker just below
+  // the time band, opening into the loop (In to the right, Out to the left):
+  // "tab" is a labelled block, "flag" a pennant with its label beside it,
+  // "caliper" jaws at the top and bottom edges with the label beside the top
+  // jaw. A handle scrolled out of view is not drawn, rather than pinned.
   ctx.font = `600 10px ${theme.font}`;
   for (const [x, color, label, side] of [
     [a, theme.loopIn, "IN", 1],
@@ -100,12 +113,38 @@ export function drawWaveform(
     ctx.moveTo(x, 0);
     ctx.lineTo(x, h);
     ctx.stroke();
-    const tabW = ctx.measureText(label).width + 12;
-    const tabX = Math.max(0, Math.min(w - tabW, side > 0 ? x : x - tabW));
+    const labelW = ctx.measureText(label).width;
+    if (theme.handle === "tab") {
+      const tabW = labelW + 12;
+      const tabX = Math.max(0, Math.min(w - tabW, side > 0 ? x : x - tabW));
+      ctx.fillStyle = color;
+      ctx.fillRect(tabX, top, tabW, 16);
+      ctx.fillStyle = theme.loopInk;
+      ctx.fillText(label, tabX + 6, top + 12);
+      continue;
+    }
     ctx.fillStyle = color;
-    ctx.fillRect(tabX, top, tabW, 16);
-    ctx.fillStyle = theme.loopInk;
-    ctx.fillText(label, tabX + 6, top + 12);
+    let textX: number;
+    if (theme.handle === "flag") {
+      ctx.beginPath();
+      ctx.moveTo(x, top);
+      ctx.lineTo(x + side * 14, top + 8);
+      ctx.lineTo(x, top + 16);
+      ctx.fill();
+      textX = side > 0 ? x + 18 : x - 18 - labelW;
+    } else {
+      // Caliper jaws: an arm into the loop with a short tip, top and bottom.
+      ctx.beginPath();
+      ctx.moveTo(x, 1);
+      ctx.lineTo(x + side * 12, 1);
+      ctx.lineTo(x + side * 12, 8);
+      ctx.moveTo(x, h - 1);
+      ctx.lineTo(x + side * 12, h - 1);
+      ctx.lineTo(x + side * 12, h - 8);
+      ctx.stroke();
+      textX = side > 0 ? x + 6 : x - 6 - labelW;
+    }
+    ctx.fillText(label, Math.max(2, Math.min(w - labelW - 2, textX)), top + 12);
   }
   ctx.lineWidth = 1;
   // Channel labels go last, bottom-left of each band and clear of the handle

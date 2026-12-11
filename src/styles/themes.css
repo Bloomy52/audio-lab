@@ -139,6 +139,8 @@
   --color-loop-in: #ffe1a8;
   --color-loop-out: #ffe1a8;
   --color-loop-ink: #2a1a00;
+  --wave-style: bars;
+  --wave-handle: flag;
   --color-playhead: #fff3dc;
   --color-join: #fff3dc;
   --color-join-ink: #2a1a00;
@@ -262,6 +264,8 @@
   --color-loop-in: #f2c230;
   --color-loop-out: #f2c230;
   --color-loop-ink: #261d00;
+  --wave-style: fill;
+  --wave-handle: caliper;
   --color-playhead: #ff6b5a;
   --color-join: #ff8f6b;
   --color-join-ink: #2b1206;
