@@ -27,7 +27,7 @@ button:hover,
 button[aria-pressed="true"] {
   border-color: var(--color-accent);
   background: var(--color-pressed-bg);
-  color: var(--color-accent);
+  color: var(--color-pressed-text);
 }
 
 button.primary {
@@ -105,7 +105,7 @@ button.primary:disabled:hover {
 }
 
 /* Text inputs and selects. */
-input:not([type="checkbox"]):not([type="range"]),
+input:not([type="checkbox"], [type="radio"], [type="range"]),
 select {
   width: 100%;
   min-width: 0;
@@ -129,7 +129,8 @@ input[type="range"] {
   accent-color: var(--color-accent);
 }
 
-input[type="checkbox"] {
+input[type="checkbox"],
+input[type="radio"] {
   width: 16px;
   height: 16px;
   margin: 0;

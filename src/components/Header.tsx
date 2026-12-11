@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { ThemePicker } from "./ThemePicker";
 export function Header({
   activeTab,
   onTabChange,
@@ -37,12 +38,12 @@ export function Header({
             Batch converter
           </button>
         </nav>
-        <button
-          className="quiet header-help"
-          onClick={() => dialog.current?.showModal()}
-        >
-          Help & shortcuts
-        </button>
+        <div className="header-tools">
+          <ThemePicker />
+          <button className="quiet" onClick={() => dialog.current?.showModal()}>
+            Help & shortcuts
+          </button>
+        </div>
       </header>
       <dialog ref={dialog} aria-labelledby="help-title">
         <h2 id="help-title">Audio Lab guide</h2>

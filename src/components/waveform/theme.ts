@@ -1,12 +1,34 @@
-/** Canvas colors. CSS variables don't reach canvas drawing, so they live here. */
-export const waveformTheme = {
-  background: "#080e1b",
-  grid: "#26324b",
-  timeLabel: "#a9b6ce",
-  channelLabel: "#d9e2f4",
-  channels: ["#2dd4bf", "#38bdf8"],
-  outsideLoop: "rgba(3,7,18,.60)",
-  loopIn: "#34d399",
-  loopOut: "#22d3ee",
-  playhead: "#fb7185",
-};
+/**
+ * Canvas colors. Canvas drawing can't use CSS variables directly, so this
+ * reads the active theme's waveform tokens (styles/tokens.css and
+ * styles/themes.css) from the canvas element at draw time.
+ */
+export interface WaveformTheme {
+  background: string;
+  grid: string;
+  timeLabel: string;
+  channelLabel: string;
+  channels: [string, string];
+  outsideLoop: string;
+  loopIn: string;
+  loopOut: string;
+  playhead: string;
+  font: string;
+}
+
+export function readWaveformTheme(el: Element): WaveformTheme {
+  const style = getComputedStyle(el);
+  const token = (name: string) => style.getPropertyValue(name).trim();
+  return {
+    background: token("--color-wave-bg"),
+    grid: token("--color-wave-grid"),
+    timeLabel: token("--color-wave-label"),
+    channelLabel: token("--color-wave-channel-label"),
+    channels: [token("--color-wave-1"), token("--color-wave-2")],
+    outsideLoop: token("--color-wave-shade"),
+    loopIn: token("--color-loop-in"),
+    loopOut: token("--color-loop-out"),
+    playhead: token("--color-playhead"),
+    font: token("--font-ui"),
+  };
+}
