@@ -1,6 +1,7 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 // The multithread FFmpeg core needs SharedArrayBuffer, which browsers only
 // expose to cross-origin isolated pages.
@@ -17,10 +18,16 @@ const lockfile = (): Plugin => {
     resolveId: (source) => (source === id ? `\0${id}` : undefined),
     load(resolved) {
       if (resolved !== `\0${id}`) return;
-      const pkg = JSON.parse(readFileSync("package.json", "utf8"));
-      const lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
-      this.addWatchFile("package.json");
-      this.addWatchFile("package-lock.json");
+      // Absolute paths: in dev, Vite resolves a relative watch file like an
+      // import from the virtual module, which fails.
+      const pkgPath = fileURLToPath(new URL("package.json", import.meta.url));
+      const lockPath = fileURLToPath(
+        new URL("package-lock.json", import.meta.url),
+      );
+      const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+      const lock = JSON.parse(readFileSync(lockPath, "utf8"));
+      this.addWatchFile(pkgPath);
+      this.addWatchFile(lockPath);
       const dependencies = Object.keys(pkg.dependencies)
         .sort((a, b) => a.localeCompare(b))
         .map((name) => ({
