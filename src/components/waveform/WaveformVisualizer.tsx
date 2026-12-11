@@ -92,6 +92,7 @@ export function WaveformVisualizer({
       el.width = pw;
       el.height = ph;
     }
+    const palette = readWaveformTheme(el);
     drawWaveform(ctx, {
       buffer,
       cache,
@@ -103,9 +104,10 @@ export function WaveformVisualizer({
       currentTimeSec,
       loopStartSec,
       loopEndSec,
-      theme: readWaveformTheme(el),
+      theme: palette,
       ruler,
     });
+    el.dataset.handles = palette.handle;
   }, [
     theme,
     ruler,

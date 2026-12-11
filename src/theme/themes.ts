@@ -19,7 +19,7 @@ export const THEMES = [
     name: "Sampler",
     description: "Graphite keys and a backlit amber screen.",
     swatches: ["#1e1d1b", "#ffb547", "#1a1205"],
-    tools: [] as readonly ToolId[],
+    tools: ["screenQueue"] as readonly ToolId[],
   },
   {
     id: "instrument",

@@ -652,3 +652,29 @@ test("loop preview measures the join and follows its tool setting", async ({
   await expect(stat("Step at the join")).toHaveText("−20 dBFS");
   await expect(stat("Largest step nearby")).toHaveText("−31 dBFS");
 });
+
+test("Sampler and Instrument draw their own handles; Sampler puts the queue on screen", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await openAudio(page);
+  const canvas = page.getByRole("img", { name: /Audio waveform/ });
+  const pickTheme = async (name: string) => {
+    await page.getByRole("button", { name: /^Theme:/ }).click();
+    await page.getByRole("radio", { name: new RegExp(`^${name}`) }).check();
+    await page.keyboard.press("Escape");
+  };
+  await expect(canvas).toHaveAttribute("data-handles", "tab");
+  await pickTheme("Sampler");
+  await expect(canvas).toHaveAttribute("data-handles", "flag");
+  await pickTheme("Instrument");
+  await expect(canvas).toHaveAttribute("data-handles", "caliper");
+
+  await page
+    .getByRole("button", { name: "Batch converter", exact: true })
+    .click();
+  const queue = page.locator(".queue");
+  await expect(queue).not.toHaveClass(/queue-screen/);
+  await pickTheme("Sampler");
+  await expect(queue).toHaveClass(/queue-screen/);
+});
