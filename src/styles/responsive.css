@@ -1,0 +1,27 @@
+/* Small-screen overrides. Imported last so they win. */
+
+@media (max-width: 600px) {
+  .settings {
+    grid-template-columns: 1fr;
+  }
+  .settings .check,
+  .settings p {
+    grid-column: auto;
+  }
+  .header nav {
+    width: 100%;
+  }
+  .header nav button {
+    flex: 1;
+  }
+  .panel,
+  .settings,
+  .waveform {
+    padding: 0.9rem;
+  }
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

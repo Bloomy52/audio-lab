@@ -1,0 +1,187 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { drawWaveform } from "./drawWaveform";
+import { envelopes } from "./envelope";
+import { ZoomControls } from "./ZoomControls";
+interface Props {
+  audioBuffer: AudioBuffer | null;
+  currentTimeSec: number;
+  loopStartSec: number;
+  loopEndSec: number;
+  onLoopChange: (a: number, b: number) => void;
+  onSeek: (time: number) => void;
+}
+export function WaveformVisualizer({
+  audioBuffer: buffer,
+  currentTimeSec,
+  loopStartSec,
+  loopEndSec,
+  onLoopChange,
+  onSeek,
+}: Props) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [viewport, setViewport] = useState({ width: 800, height: 240, dpr: 1 });
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState(0);
+  const drag = useRef<{
+    pointer: number;
+    mode: "start" | "end" | "region" | "seek";
+    x: number;
+    start: number;
+    end: number;
+  } | null>(null);
+  const cache = useMemo(
+    () =>
+      buffer
+        ? Array.from({ length: buffer.numberOfChannels }, (_, ch) =>
+            envelopes(buffer.getChannelData(ch)),
+          )
+        : [],
+    [buffer],
+  );
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el) return;
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0)
+        setViewport({
+          width: r.width,
+          height: r.height,
+          dpr: window.devicePixelRatio || 1,
+        });
+    };
+    const obs = new ResizeObserver(measure);
+    obs.observe(el);
+    window.addEventListener("resize", measure);
+    measure();
+    return () => {
+      obs.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+  const duration = buffer?.duration ?? 1;
+  const visible = duration / zoom;
+  const origin = pan * (duration - visible);
+  const xTime = (x: number) =>
+    Math.max(
+      0,
+      Math.min(
+        duration,
+        origin +
+          (Math.max(0, Math.min(viewport.width, x)) / viewport.width) * visible,
+      ),
+    );
+  const tx = (t: number) => ((t - origin) / visible) * viewport.width;
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el || !buffer) return;
+    const ctx = el.getContext("2d");
+    if (!ctx) return;
+    const { width, height, dpr } = viewport;
+    const pw = Math.round(width * dpr),
+      ph = Math.round(height * dpr);
+    if (el.width !== pw || el.height !== ph) {
+      el.width = pw;
+      el.height = ph;
+    }
+    drawWaveform(ctx, {
+      buffer,
+      cache,
+      width,
+      height,
+      dpr,
+      zoom,
+      origin,
+      visible,
+      currentTimeSec,
+      loopStartSec,
+      loopEndSec,
+    });
+  }, [
+    buffer,
+    cache,
+    viewport,
+    zoom,
+    pan,
+    currentTimeSec,
+    loopStartSec,
+    loopEndSec,
+  ]);
+  return (
+    <div className="waveform">
+      <canvas
+        ref={canvas}
+        role="img"
+        aria-label={`Audio waveform for all ${buffer?.numberOfChannels ?? 0} channels. Loop ${loopStartSec.toFixed(6)} to ${loopEndSec.toFixed(6)} seconds. Edit exact bounds using the frame inputs below.`}
+        style={{ width: "100%", height: 280, touchAction: "none" }}
+        onPointerDown={(e) => {
+          if (!buffer || e.button !== 0) return;
+          const rect = e.currentTarget.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const a = tx(loopStartSec),
+            b = tx(loopEndSec);
+          const tolerance = e.pointerType === "touch" ? 24 : 12;
+          let mode: "start" | "end" | "region" | "seek" = "seek";
+          if (Math.min(Math.abs(x - a), Math.abs(x - b)) <= tolerance)
+            mode = Math.abs(x - a) <= Math.abs(x - b) ? "start" : "end";
+          else if (e.shiftKey && x > a && x < b) mode = "region";
+          drag.current = {
+            pointer: e.pointerId,
+            mode,
+            x,
+            start: loopStartSec,
+            end: loopEndSec,
+          };
+          e.currentTarget.setPointerCapture(e.pointerId);
+          if (mode === "seek") onSeek(xTime(x));
+        }}
+        onPointerMove={(e) => {
+          if (!buffer || drag.current?.pointer !== e.pointerId) return;
+          const d = drag.current;
+          const x = e.clientX - e.currentTarget.getBoundingClientRect().left;
+          const t = xTime(x);
+          const frame = 1 / buffer.sampleRate;
+          if (d.mode === "start")
+            onLoopChange(
+              Math.max(0, Math.min(loopEndSec - frame, t)),
+              loopEndSec,
+            );
+          if (d.mode === "end")
+            onLoopChange(
+              loopStartSec,
+              Math.min(duration, Math.max(loopStartSec + frame, t)),
+            );
+          if (d.mode === "seek") onSeek(t);
+          if (d.mode === "region") {
+            const len = d.end - d.start;
+            const delta = ((x - d.x) / viewport.width) * visible;
+            const a = Math.max(0, Math.min(duration - len, d.start + delta));
+            onLoopChange(a, a + len);
+          }
+        }}
+        onPointerUp={(e) => {
+          drag.current = null;
+          if (e.currentTarget.hasPointerCapture(e.pointerId))
+            e.currentTarget.releasePointerCapture(e.pointerId);
+        }}
+        onPointerCancel={() => {
+          drag.current = null;
+        }}
+        onLostPointerCapture={() => {
+          drag.current = null;
+        }}
+      />
+      <p>
+        Drag IN/OUT handles with a mouse or touch · click to seek · Shift-drag
+        to move the region · exact frame inputs below
+      </p>
+      <ZoomControls
+        zoom={zoom}
+        maxZoom={Math.max(32, ((buffer?.length ?? 1) / viewport.width) * 8)}
+        pan={pan}
+        onZoomChange={setZoom}
+        onPanChange={setPan}
+      />
+    </div>
+  );
+}

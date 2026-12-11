@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { version } from "../package.json";
 import { Header } from "./components/Header";
-import { LoopStudio } from "./components/LoopStudio";
-import { BatchConverter } from "./components/BatchConverter";
+import { LoopStudio } from "./components/studio/LoopStudio";
+import { BatchConverter } from "./components/batch/BatchConverter";
 import { AboutDialogs } from "./components/AboutDialogs";
 export function App() {
   const [activeTab, setActiveTab] = useState<"studio" | "batch">("studio");

@@ -1,0 +1,161 @@
+import { useState } from "react";
+import { useJobState } from "../../hooks/useJobState";
+import { useLoopBounds } from "../../hooks/useLoopBounds";
+import { useSourcePreview } from "../../hooks/useSourcePreview";
+import { useStudioExport } from "../../hooks/useStudioExport";
+import { useStudioPlayer } from "../../hooks/useStudioPlayer";
+import { useStudioShortcuts } from "../../hooks/useStudioShortcuts";
+import { useTrackLoader } from "../../hooks/useTrackLoader";
+import type { LoadedAudioTrack } from "../../types/audio";
+import { FileDropzone } from "../common/FileDropzone";
+import { ExportSettings } from "../ExportSettings";
+import { StudioLayout } from "../layout/StudioLayout";
+import { WaveformVisualizer } from "../waveform/WaveformVisualizer";
+import { CompressorPanel } from "./CompressorPanel";
+import { ExportContentPanel } from "./ExportContentPanel";
+import { ExportResultPanel } from "./ExportResultPanel";
+import { JobStatus } from "./JobStatus";
+import { LoopBoundsPanel } from "./LoopBoundsPanel";
+import { TrackInfo } from "./TrackInfo";
+import { TransportBar } from "./TransportBar";
+
+/** Wires the studio's state (hooks) to its parts. Placement is StudioLayout. */
+export function LoopStudio({ active = true }: { active?: boolean }) {
+  const [track, setTrack] = useState<LoadedAudioTrack | null>(null);
+  const job = useJobState();
+  const playback = useStudioPlayer(active, job.setError);
+  const bounds = useLoopBounds(track, job);
+  const exporter = useStudioExport(track, bounds, job, playback);
+  const { start, end } = bounds;
+  const sourcePreview = useSourcePreview(
+    playback,
+    track,
+    start,
+    end,
+    exporter.crossfade,
+    exporter.repeats,
+  );
+  useStudioShortcuts(active, playback);
+  const load = useTrackLoader(job, playback, (loaded, stream) => {
+    exporter.setOptions((v) => ({ ...v, audioStream: stream }));
+    setTrack(loaded);
+    bounds.reset(
+      loaded.detectedLoop?.loopStartSample ?? 0,
+      loaded.detectedLoop?.loopEndSample ?? loaded.audioBuffer.length,
+    );
+    exporter.clearResult();
+  });
+
+  function seekSource(seconds: number) {
+    sourcePreview();
+    playback.player.current?.seek(seconds);
+  }
+
+  return (
+    <StudioLayout
+      source={
+        <FileDropzone
+          buttonLabel={track ? "Load different file" : "Browse audio"}
+          hint="Or drop a file here · 128 MiB input maximum · mono/stereo editing"
+          inputLabel="Studio audio file"
+          disabled={job.exporting}
+          onFiles={([file]) => {
+            if (file) void load(file);
+          }}
+        />
+      }
+      status={<JobStatus job={job} />}
+      editor={
+        track
+          ? {
+              trackInfo: (
+                <TrackInfo
+                  track={track}
+                  selectedStream={exporter.options.audioStream ?? 0}
+                  disabled={job.busy}
+                  onSelectStream={(stream) => void load(track.file, stream)}
+                />
+              ),
+              waveform: (
+                <WaveformVisualizer
+                  key={track.id}
+                  audioBuffer={track.audioBuffer}
+                  currentTimeSec={
+                    playback.prepared
+                      ? start / track.sampleRate +
+                        (playback.time %
+                          ((end - start - exporter.fadeFrames) /
+                            track.sampleRate))
+                      : playback.time
+                  }
+                  loopStartSec={start / track.sampleRate}
+                  loopEndSec={end / track.sampleRate}
+                  onLoopChange={(a, b) =>
+                    bounds.changeBounds(
+                      Math.round(a * track.sampleRate),
+                      Math.round(b * track.sampleRate),
+                    )
+                  }
+                  onSeek={(t) => {
+                    if (playback.prepared) sourcePreview();
+                    playback.player.current?.seek(t);
+                  }}
+                />
+              ),
+              transport: (
+                <TransportBar
+                  playback={playback}
+                  onRewind={() => seekSource(0)}
+                  onJumpToLoopStart={() => seekSource(start / track.sampleRate)}
+                />
+              ),
+              loopBounds: (
+                <LoopBoundsPanel
+                  track={track}
+                  bounds={bounds}
+                  disabled={job.busy}
+                />
+              ),
+              exportContent: (
+                <ExportContentPanel
+                  exporter={exporter}
+                  loopFrames={end - start}
+                  sampleRate={track.sampleRate}
+                  disabled={job.busy}
+                />
+              ),
+              compressor: (
+                <CompressorPanel
+                  value={exporter.compressor}
+                  onChange={exporter.setCompressor}
+                  disabled={job.busy}
+                />
+              ),
+              outputSettings: (
+                <ExportSettings
+                  value={exporter.options}
+                  onChange={exporter.setOptions}
+                  disabled={job.busy}
+                />
+              ),
+              exportButton: (
+                <button
+                  disabled={job.busy}
+                  onClick={() => void exporter.exportAudio()}
+                >
+                  Export & convert audio
+                </button>
+              ),
+              result: exporter.result && (
+                <ExportResultPanel
+                  result={exporter.result}
+                  stale={exporter.resultIsStale}
+                  showPreview={exporter.options.format !== "raw_pcm"}
+                />
+              ),
+            }
+          : undefined
+      }
+    />
+  );
+}
