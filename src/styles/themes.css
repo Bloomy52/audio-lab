@@ -1,0 +1,475 @@
+/*
+ * Themes. Each [data-theme] block sets the full token list from tokens.css,
+ * then adds that theme's signature look. Signature rules style existing
+ * markup only; tools that need new markup or drawing (the frame ruler, level
+ * meter, loop preview) are separate features any theme can turn on.
+ *
+ * Fonts are self-hosted (SIL Open Font License, see THIRD_PARTY_LICENSES.txt)
+ * and only download when the active theme uses them.
+ */
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("../assets/fonts/plex-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("../assets/fonts/plex-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("../assets/fonts/plex-600.woff2") format("woff2");
+  font-weight: 600 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("../assets/fonts/barlow-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("../assets/fonts/barlow-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("../assets/fonts/barlow-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("../assets/fonts/barlow-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DSEG7 Classic";
+  src: url("../assets/fonts/dseg7.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DSEG7 Classic";
+  src: url("../assets/fonts/dseg7-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Recursive";
+  src: url("../assets/fonts/recursive.woff2") format("woff2-variations");
+  font-weight: 300 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Archivo";
+  src: url("../assets/fonts/archivo.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../assets/fonts/bricolage.woff2") format("woff2-variations");
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  font-display: swap;
+}
+
+/* ---------------------------------------------------------------- Refined */
+/* Colors are the defaults in tokens.css; only the typeface is added here. */
+
+:root,
+[data-theme="refined"] {
+  --font-ui: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ---------------------------------------------------------------- Sampler */
+
+[data-theme="sampler"] {
+  --font-ui: "Barlow Semi Condensed", ui-sans-serif, system-ui, sans-serif;
+  --font-num: var(--font-ui);
+  --font-display: "DSEG7 Classic", ui-monospace, monospace;
+  --radius-sm: 5px;
+  --radius-md: 8px;
+
+  --color-bg: #1e1d1b;
+  --color-chrome: #232220;
+  --color-well: #151413;
+  --color-input: #1a1205;
+  --color-surface: #282624;
+  --color-dock: #24221f;
+  --color-raised: #363330;
+  --color-backdrop: #000c;
+  --color-line: #36332f;
+  --color-line-strong: #4d4842;
+  --color-text: #ece6da;
+  --color-heading: #ece6da;
+  --color-muted: #aaa397;
+  --color-accent: #ffb547;
+  --color-accent-ink: #2a1a00;
+  --color-accent-hover: #ffc56e;
+  --color-hover-border: #7a6f60;
+  --color-pressed-bg: #3a3125;
+  --color-pressed-text: #ffcf80;
+  --color-focus: #ffd27a;
+  --color-link: #ffcf80;
+  --color-success: #d3e09a;
+  --color-success-bg: #2c2f1d;
+  --color-notice: #ffcf80;
+  --color-error: #ffae96;
+  --color-error-bg: #3a211a;
+  --color-error-border: #8a3a28;
+
+  --color-wave-bg: #1a1205;
+  --color-wave-grid: #3a2a10;
+  --color-wave-label: #d9a95e;
+  --color-wave-channel-label: #ffd08a;
+  --color-wave-1: #ffb547;
+  --color-wave-2: #e8993a;
+  --color-wave-shade: rgba(16, 10, 2, 0.66);
+  --color-loop-in: #ffe1a8;
+  --color-loop-out: #ffe1a8;
+  --color-playhead: #fff3dc;
+}
+
+/* Physical keys: lit from above, with a short shadow underneath. */
+[data-theme="sampler"] button:not(.quiet, .primary, .play, .link, [role="tab"]),
+[data-theme="sampler"] .button {
+  background: linear-gradient(#3b3834, #312e2b);
+  border-color: #4d4842;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 2px 0 #121110;
+}
+
+[data-theme="sampler"] .workspaces button:not([aria-pressed="true"]) {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+[data-theme="sampler"] button.primary,
+[data-theme="sampler"] .transport .play {
+  background: linear-gradient(#ffc265, #f5a83a);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 2px 0 #8a5a12;
+}
+
+/* Loop on: an amber LED instead of a coloured button. */
+[data-theme="sampler"] .transport button[aria-pressed] {
+  color: var(--color-text);
+}
+
+[data-theme="sampler"] .transport button[aria-pressed] svg {
+  display: none;
+}
+
+[data-theme="sampler"] .transport button[aria-pressed]::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4a3a22;
+}
+
+[data-theme="sampler"] .transport button[aria-pressed="true"]::before {
+  background: #ffb547;
+  box-shadow: 0 0 6px 1px rgb(255 181 71 / 0.8);
+}
+
+/* The screen: a bezel around the waveform, LCD digits for frames and time. */
+[data-theme="sampler"] .waveform canvas {
+  border: 6px solid #141311;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 181 71 / 0.14),
+    0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+[data-theme="sampler"] input[type="number"],
+[data-theme="sampler"] .readout:first-child dd {
+  font-family: var(--font-display);
+  color: #ffb547;
+  text-shadow: 0 0 6px rgb(255 181 71 / 0.4);
+}
+
+[data-theme="sampler"] input[type="number"] {
+  border-color: #141311;
+}
+
+/* ------------------------------------------------------------- Instrument */
+
+[data-theme="instrument"] {
+  --font-ui: "Recursive", ui-sans-serif, system-ui, sans-serif;
+  --font-num: var(--font-ui);
+  --radius-sm: 3px;
+  --radius-md: 4px;
+
+  --color-bg: #1b2128;
+  --color-chrome: #161b21;
+  --color-well: #171c22;
+  --color-input: #151a20;
+  --color-surface: #1f262e;
+  --color-dock: #1c2229;
+  --color-raised: #29323c;
+  --color-backdrop: #000b;
+  --color-line: #2c3540;
+  --color-line-strong: #3d4956;
+  --color-text: #e4e9ee;
+  --color-heading: #c9d3dd;
+  --color-muted: #949fab;
+  --color-accent: #f2c230;
+  --color-accent-ink: #261d00;
+  --color-accent-hover: #f7d25a;
+  --color-hover-border: #f2c230;
+  --color-pressed-bg: #33301d;
+  --color-pressed-text: #f2c230;
+  --color-focus: #f7d25a;
+  --color-link: #c9d3dd;
+  --color-success: #9fd8b0;
+  --color-success-bg: #1e3329;
+  --color-notice: #f2c230;
+  --color-error: #ffa396;
+  --color-error-bg: #3a2223;
+  --color-error-border: #8a3b36;
+
+  --color-wave-bg: #151a20;
+  --color-wave-grid: #252e38;
+  --color-wave-label: #c9d3dd;
+  --color-wave-channel-label: #c9d3dd;
+  --color-wave-1: #c9d3dd;
+  --color-wave-2: #93a3b3;
+  --color-wave-shade: rgba(14, 17, 21, 0.62);
+  --color-loop-in: #f2c230;
+  --color-loop-out: #f2c230;
+  --color-playhead: #ff6b5a;
+}
+
+/* Readouts and frame fields use Recursive's monospaced axis. */
+[data-theme="instrument"] input[type="number"],
+[data-theme="instrument"] .readout dd,
+[data-theme="instrument"] .meta,
+[data-theme="instrument"] .zoom span,
+[data-theme="instrument"] .queue-size {
+  font-variation-settings: "MONO" 1;
+}
+
+[data-theme="instrument"] .readout:first-child dd {
+  color: var(--color-accent);
+}
+
+/* Sections are separated by an engraved hairline with a yellow index mark. */
+[data-theme="instrument"] .inspector-body > * + * {
+  position: relative;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-line);
+}
+
+[data-theme="instrument"] .inspector-body > * + *::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 24px;
+  height: 3px;
+  background: var(--color-accent);
+}
+
+[data-theme="instrument"] .workspaces button[aria-pressed="true"] {
+  box-shadow: inset 0 -2px 0 var(--color-accent);
+}
+
+[data-theme="instrument"] .transport .play {
+  background: var(--color-text);
+  color: var(--color-chrome);
+}
+
+/* ---------------------------------------------------------------- Console */
+
+[data-theme="console"] {
+  --font-ui: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-num: var(--font-ui);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  --color-bg: #18201d;
+  --color-chrome: #121815;
+  --color-well: #141b18;
+  --color-input: #0f1412;
+  --color-surface: #1d2622;
+  --color-dock: #19211e;
+  --color-raised: #29342f;
+  --color-backdrop: #000b;
+  --color-line: #2b3732;
+  --color-line-strong: #3d4b45;
+  --color-text: #e8e2d0;
+  --color-heading: #e8e2d0;
+  --color-muted: #a1aaa1;
+  --color-accent: #e8e2d0;
+  --color-accent-ink: #18201d;
+  --color-accent-hover: #f6f1e3;
+  --color-hover-border: #a1aaa1;
+  --color-pressed-bg: #2f3a34;
+  --color-pressed-text: #e8e2d0;
+  --color-focus: #5fd3a0;
+  --color-link: #c9d6c0;
+  --color-success: #5fd3a0;
+  --color-success-bg: #173327;
+  --color-notice: #f0c36a;
+  --color-error: #ff9497;
+  --color-error-bg: #3a1c1e;
+  --color-error-border: #8a3236;
+  --color-loop-in-text: #5fd3a0;
+  --color-loop-out-text: #ff8a8d;
+
+  --color-wave-bg: #111714;
+  --color-wave-grid: #1f2924;
+  --color-wave-label: #a1aaa1;
+  --color-wave-channel-label: #e8e2d0;
+  --color-wave-1: #9cc7b2;
+  --color-wave-2: #79a893;
+  --color-wave-shade: rgba(8, 11, 10, 0.6);
+  --color-loop-in: #5fd3a0;
+  --color-loop-out: #e5484d;
+  --color-playhead: #f0e6c8;
+}
+
+[data-theme="console"] button,
+[data-theme="console"] label,
+[data-theme="console"] .readout dt,
+[data-theme="console"] .queue-head,
+[data-theme="console"] .badge {
+  font-stretch: 85%;
+}
+
+/* Scribble-strip labels: cream tape across the top of each section. */
+[data-theme="console"] legend {
+  padding: 2px 10px 3px;
+  border-radius: 2px;
+  background: #e8e2d0;
+  color: #18201d;
+  font-stretch: 75%;
+  font-weight: 700;
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.4);
+}
+
+[data-theme="console"] .theme-popover legend {
+  background: none;
+  color: var(--color-heading);
+  box-shadow: none;
+  font-stretch: 100%;
+}
+
+/* In is green and Out is red everywhere: fields, readouts, waveform. */
+[data-theme="console"] .loop-in {
+  color: var(--color-loop-in-text);
+}
+
+[data-theme="console"] .loop-in input {
+  border-color: #5fd3a0;
+  box-shadow: inset 3px 0 0 #5fd3a0;
+}
+
+[data-theme="console"] .loop-out {
+  color: var(--color-loop-out-text);
+}
+
+[data-theme="console"] .loop-out input {
+  border-color: #e5484d;
+  box-shadow: inset 3px 0 0 #e5484d;
+}
+
+[data-theme="console"] .readout:nth-child(2) dd {
+  color: var(--color-loop-in-text);
+}
+
+[data-theme="console"] .readout:nth-child(3) dd {
+  color: var(--color-loop-out-text);
+}
+
+[data-theme="console"] .workspaces button[aria-pressed="true"] {
+  background: #e8e2d0;
+  color: #18201d;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------- Loop */
+
+[data-theme="loop"] {
+  --font-ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-num: var(--font-ui);
+  --font-display: "Bricolage Grotesque", var(--font-ui);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+
+  --color-bg: #15132a;
+  --color-chrome: #110f23;
+  --color-well: #131128;
+  --color-input: #110f23;
+  --color-surface: #1b1934;
+  --color-dock: #19172f;
+  --color-raised: #27244a;
+  --color-backdrop: #050412cc;
+  --color-line: #2a2750;
+  --color-line-strong: #3b3769;
+  --color-text: #eceaf7;
+  --color-heading: #eceaf7;
+  --color-muted: #a4a0c9;
+  --color-accent: #6b5af0;
+  --color-accent-ink: #ffffff;
+  --color-accent-hover: #5a48e0;
+  --color-hover-border: #8f82ff;
+  --color-pressed-bg: #2a2460;
+  --color-pressed-text: #c2baff;
+  --color-focus: #ff8a5b;
+  --color-link: #c2baff;
+  --color-success: #8ee3c0;
+  --color-success-bg: #173530;
+  --color-notice: #ffc38a;
+  --color-error: #ffaa9c;
+  --color-error-bg: #3d1f2c;
+  --color-error-border: #8a3a4f;
+
+  --color-wave-bg: #110f23;
+  --color-wave-grid: #221f42;
+  --color-wave-label: #a4a0c9;
+  --color-wave-channel-label: #eceaf7;
+  --color-wave-1: #b0a6ff;
+  --color-wave-2: #7c6cff;
+  --color-wave-shade: rgba(10, 8, 22, 0.6);
+  --color-loop-in: #ff8a5b;
+  --color-loop-out: #ff8a5b;
+  --color-playhead: #eceaf7;
+}
+
+[data-theme="loop"] h1,
+[data-theme="loop"] h3,
+[data-theme="loop"] legend,
+[data-theme="loop"] .inspector-tabs button {
+  font-family: var(--font-display);
+}
+
+[data-theme="loop"] h1 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+[data-theme="loop"] .track-info h3 {
+  font-size: 19px;
+  font-weight: 700;
+  font-stretch: 85%;
+  letter-spacing: -0.01em;
+}
+
+[data-theme="loop"] button.primary {
+  box-shadow: 0 6px 20px -6px rgb(124 108 255 / 0.7);
+}

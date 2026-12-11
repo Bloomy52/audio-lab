@@ -19,7 +19,7 @@ export function LoopBoundsPanel({
     <fieldset disabled={disabled} className="panel">
       <legend>Loop bounds</legend>
       <div className="fields">
-        <label>
+        <label className="loop-in">
           Loop start frame
           <input
             type="number"
@@ -32,7 +32,7 @@ export function LoopBoundsPanel({
             onKeyDown={commitOnEnter}
           />
         </label>
-        <label>
+        <label className="loop-out">
           Loop end frame
           <input
             type="number"

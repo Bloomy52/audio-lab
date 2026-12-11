@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTheme } from "../../hooks/useTheme";
 import { drawWaveform } from "./drawWaveform";
 import { envelopes } from "./envelope";
+import { readWaveformTheme } from "./theme";
 import { ZoomControls } from "./ZoomControls";
 interface Props {
   audioBuffer: AudioBuffer | null;
@@ -22,6 +24,15 @@ export function WaveformVisualizer({
   const [viewport, setViewport] = useState({ width: 800, height: 240, dpr: 1 });
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState(0);
+  // Redraw when the theme changes, and again once a theme's font has loaded,
+  // since canvas text drawn before then uses a fallback face.
+  const theme = useTheme();
+  const [fontsLoaded, setFontsLoaded] = useState(0);
+  useEffect(() => {
+    const bump = () => setFontsLoaded((n) => n + 1);
+    document.fonts.addEventListener("loadingdone", bump);
+    return () => document.fonts.removeEventListener("loadingdone", bump);
+  }, []);
   const drag = useRef<{
     pointer: number;
     mode: "start" | "end" | "region" | "seek";
@@ -95,8 +106,11 @@ export function WaveformVisualizer({
       currentTimeSec,
       loopStartSec,
       loopEndSec,
+      theme: readWaveformTheme(el),
     });
   }, [
+    theme,
+    fontsLoaded,
     buffer,
     cache,
     viewport,

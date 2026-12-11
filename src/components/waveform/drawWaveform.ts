@@ -1,5 +1,5 @@
 import type { Envelope } from "./envelope";
-import { waveformTheme as theme } from "./theme";
+import type { WaveformTheme } from "./theme";
 
 export interface WaveformView {
   buffer: AudioBuffer;
@@ -14,6 +14,7 @@ export interface WaveformView {
   currentTimeSec: number;
   loopStartSec: number;
   loopEndSec: number;
+  theme: WaveformTheme;
 }
 
 export function drawWaveform(
@@ -29,6 +30,7 @@ export function drawWaveform(
     currentTimeSec,
     loopStartSec,
     loopEndSec,
+    theme,
   }: WaveformView,
 ) {
   const tx = (t: number) => ((t - origin) / visible) * w;
@@ -40,7 +42,7 @@ export function drawWaveform(
   // collide however narrow the canvas is.
   const step = gridStep(visible, w, 80);
   const decimals = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
-  ctx.font = "11px ui-sans-serif, system-ui, sans-serif";
+  ctx.font = `11px ${theme.font}`;
   for (
     let t = Math.ceil(origin / step) * step;
     t <= origin + visible;
