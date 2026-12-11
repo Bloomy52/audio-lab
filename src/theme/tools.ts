@@ -9,6 +9,12 @@ export const TOOLS = [
     name: "Frame ruler",
     description: "Seconds and frame numbers along the top of the waveform.",
   },
+  {
+    id: "levelMeter",
+    name: "Level meter",
+    description:
+      "Live peak level of each channel while audio plays, before monitor volume.",
+  },
 ] as const;
 
 export type ToolId = (typeof TOOLS)[number]["id"];
