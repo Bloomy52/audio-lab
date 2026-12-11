@@ -1,0 +1,19 @@
+/**
+ * Optional tools. Any theme can turn any tool on; each theme lists the tools
+ * it turns on by default (THEMES[].tools). A person's own choice overrides
+ * the theme default and is kept when they switch themes.
+ */
+export const TOOLS = [
+  {
+    id: "frameRuler",
+    name: "Frame ruler",
+    description: "Seconds and frame numbers along the top of the waveform.",
+  },
+] as const;
+
+export type ToolId = (typeof TOOLS)[number]["id"];
+
+export const TOOLS_STORAGE_KEY = "audio-lab-tools";
+
+export const isToolId = (value: unknown): value is ToolId =>
+  TOOLS.some((t) => t.id === value);

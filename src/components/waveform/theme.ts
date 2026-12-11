@@ -5,6 +5,7 @@
  */
 export interface WaveformTheme {
   background: string;
+  rulerBackground: string;
   grid: string;
   timeLabel: string;
   channelLabel: string;
@@ -12,6 +13,8 @@ export interface WaveformTheme {
   outsideLoop: string;
   loopIn: string;
   loopOut: string;
+  /** Text on the In and Out handle tabs. */
+  loopInk: string;
   playhead: string;
   font: string;
 }
@@ -21,6 +24,7 @@ export function readWaveformTheme(el: Element): WaveformTheme {
   const token = (name: string) => style.getPropertyValue(name).trim();
   return {
     background: token("--color-wave-bg"),
+    rulerBackground: token("--color-wave-ruler-bg"),
     grid: token("--color-wave-grid"),
     timeLabel: token("--color-wave-label"),
     channelLabel: token("--color-wave-channel-label"),
@@ -28,6 +32,7 @@ export function readWaveformTheme(el: Element): WaveformTheme {
     outsideLoop: token("--color-wave-shade"),
     loopIn: token("--color-loop-in"),
     loopOut: token("--color-loop-out"),
+    loopInk: token("--color-loop-ink"),
     playhead: token("--color-playhead"),
     font: token("--font-ui"),
   };
