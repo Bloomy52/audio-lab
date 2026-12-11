@@ -671,3 +671,38 @@ dialog pre {
     grid-template-columns: 1fr;
   }
 }
+
+/* Queue on screen tool: the batch queue on the theme's waveform display. */
+.queue.queue-screen {
+  border: 6px solid var(--color-chrome);
+  border-radius: calc(var(--radius-md) + 2px);
+  background: var(--color-wave-bg);
+  box-shadow: inset 0 0 0 1px var(--color-wave-grid);
+  color: var(--color-wave-channel-label);
+}
+
+.queue-screen .queue-head {
+  background: transparent;
+  border-color: var(--color-wave-grid);
+  color: var(--color-wave-label);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.queue-screen .queue-row {
+  border-color: var(--color-wave-grid);
+}
+
+.queue-screen .queue-name strong {
+  color: var(--color-wave-1);
+}
+
+.queue-screen .hint,
+.queue-screen .queue-size,
+.queue-screen .queue-format,
+.queue-screen.queue-empty p,
+.queue-screen button.quiet {
+  color: var(--color-wave-label);
+}
