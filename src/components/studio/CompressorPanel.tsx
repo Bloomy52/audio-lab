@@ -58,7 +58,7 @@ export function CompressorPanel({
           </div>
         </>
       )}
-      <p>
+      <p className="hint">
         Listen to the rendered output below to check DSP/normalization. They do
         not change source playback.
       </p>

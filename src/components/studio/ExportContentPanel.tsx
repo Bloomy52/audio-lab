@@ -55,7 +55,7 @@ export function ExportContentPanel({
               ))}
             </select>
           </label>
-          <p>
+          <p className="hint">
             Overlap shortens each loop by {fadeFrames} frames. Export length:{" "}
             {(((loopFrames - fadeFrames) * repeats) / sampleRate).toFixed(6)} s.
             Embedded markers cover one repetition.

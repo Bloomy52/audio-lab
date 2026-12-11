@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { InspectorTabs } from "./InspectorTabs";
 
 export interface StudioEditorSlots {
   trackInfo: ReactNode;
@@ -15,6 +16,10 @@ export interface StudioEditorSlots {
 /**
  * Placement of the studio's parts. To rearrange the studio, edit this file and
  * styles/layout.css; the components themselves don't need to change.
+ *
+ * Wide screens: the stage (track, waveform) and transport on the left, the
+ * inspector on the right with the export dock pinned to its bottom, so status,
+ * progress, Export and the result sit together. Narrow screens stack these.
  */
 export function StudioLayout({
   source,
@@ -27,26 +32,60 @@ export function StudioLayout({
   editor?: StudioEditorSlots;
 }) {
   return (
-    <section className="workspace" aria-labelledby="studio-heading">
-      <h2 id="studio-heading">Loop & edit studio</h2>
-      <p>
-        Open audio, keep trusted loop markers, and export locally. Source files
-        are never changed.
-      </p>
-      {source}
-      {status}
-      {editor && (
+    <section
+      className={`workspace studio ${editor ? "has-editor" : "is-empty"}`}
+      aria-labelledby="studio-heading"
+    >
+      <h2 id="studio-heading" className="visually-hidden">
+        Loop & edit studio
+      </h2>
+      {editor ? (
         <>
-          {editor.trackInfo}
-          {editor.waveform}
-          {editor.transport}
-          {editor.loopBounds}
-          {editor.exportContent}
-          {editor.compressor}
-          {editor.outputSettings}
-          {editor.exportButton}
-          {editor.result}
+          <div className="stage">
+            <div className="stage-head">
+              {editor.trackInfo}
+              <div className="stage-source">{source}</div>
+            </div>
+            {editor.waveform}
+          </div>
+          <div className="transport-area">{editor.transport}</div>
+          <div className="inspector">
+            <InspectorTabs
+              tabs={[
+                {
+                  id: "loop",
+                  label: "Loop",
+                  content: (
+                    <>
+                      {editor.loopBounds}
+                      {editor.exportContent}
+                    </>
+                  ),
+                },
+                { id: "effects", label: "Effects", content: editor.compressor },
+                {
+                  id: "output",
+                  label: "Output",
+                  content: editor.outputSettings,
+                },
+              ]}
+            />
+            <div className="dock">
+              {status}
+              {editor.exportButton}
+              {editor.result}
+            </div>
+          </div>
         </>
+      ) : (
+        <div className="empty-state">
+          <p className="lead">
+            Open audio, keep trusted loop markers, and export locally. Source
+            files are never changed.
+          </p>
+          {source}
+          {status}
+        </div>
       )}
     </section>
   );

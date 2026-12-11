@@ -105,6 +105,7 @@ export function LoopStudio({ active = true }: { active?: boolean }) {
               transport: (
                 <TransportBar
                   playback={playback}
+                  loop={{ start, end, sampleRate: track.sampleRate }}
                   onRewind={() => seekSource(0)}
                   onJumpToLoopStart={() => seekSource(start / track.sampleRate)}
                 />
@@ -140,6 +141,7 @@ export function LoopStudio({ active = true }: { active?: boolean }) {
               ),
               exportButton: (
                 <button
+                  className="primary"
                   disabled={job.busy}
                   onClick={() => void exporter.exportAudio()}
                 >

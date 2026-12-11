@@ -4,7 +4,7 @@ State lives in hooks, markup in components, placement in the layout files.
 
 | Path | Contains |
 | --- | --- |
-| `src/components/layout/` | `StudioLayout` and `BatchLayout`: where each part goes, via named slots |
+| `src/components/layout/` | `StudioLayout` and `BatchLayout`: where each part goes, via named slots. `InspectorTabs` holds the studio's Loop / Effects / Output tabs |
 | `src/components/studio/` | Studio panels. `LoopStudio.tsx` connects hooks to layout slots |
 | `src/components/batch/` | Batch actions and queue rows |
 | `src/components/waveform/` | Canvas interaction, drawing, zoom controls, canvas colors |
@@ -17,6 +17,8 @@ State lives in hooks, markup in components, placement in the layout files.
 1. Rearrange slots in `components/layout/StudioLayout.tsx` or `BatchLayout.tsx`.
 2. Adjust `styles/layout.css`, and `styles/responsive.css` for small screens.
 3. Change colors in `styles/tokens.css` and `components/waveform/theme.ts`.
+   Use the semantic tokens (`--color-surface`, `--color-muted` …), not raw
+   colors, so a theme can replace them all at once.
 
 Hooks should not need to change for a visual redesign.
 
@@ -24,13 +26,19 @@ The browser tests find elements by accessible name ("Export & convert audio",
 "Loop start frame", "Studio audio file" and so on). Renaming a label means
 updating `tests/browser/workflows.spec.ts`.
 
-## Layout problems to solve
+## Layout
 
-- The studio is one long column: at 1280×800 even Play is below the fold.
-- Job status, progress, Cancel and errors sit far above the Export button.
-- No button is visually primary.
-- Helper text sits flush against controls inside panels.
-- Waveform time labels collide at phone widths.
+At 960×600 and larger the app fills the window and the page does not scroll.
+The studio has the track and waveform on the left with the transport below
+them, and an inspector on the right: Loop / Effects / Output tabs above an
+export dock that keeps status, progress, Cancel, Export and the result
+together. The batch converter has files and the queue on the left and output
+settings with the queue actions on the right. Smaller screens stack the same
+parts in one scrolling column. Inactive inspector tabs stay mounted, so their
+state survives switching.
+
+Buttons come in three weights: default, `.primary` (one per workspace) and
+`.quiet` (minor actions). Helper text uses `.hint`.
 
 ## Known bugs (not layout)
 

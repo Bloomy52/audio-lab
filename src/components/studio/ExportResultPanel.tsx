@@ -11,14 +11,14 @@ export function ExportResultPanel({
   showPreview: boolean;
 }) {
   return (
-    <div className="panel">
+    <div className="result">
       <h3>
         {stale
           ? "Previous rendered output — settings have changed"
           : "Rendered output ready"}
       </h3>
       <p className="filename">{result.name}</p>
-      <p>
+      <p className="hint">
         {result.sampleRate} Hz · {result.channels} channel(s)
       </p>
       <Warnings items={result.warnings} />
@@ -32,7 +32,7 @@ export function ExportResultPanel({
             src={result.url}
             aria-label="Rendered output preview"
           />
-          <p>
+          <p className="hint">
             Browser playback support varies by format. The download remains
             available if this player cannot decode it.
           </p>
