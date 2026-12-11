@@ -1,436 +1,50 @@
-import { useEffect, useRef, useState } from "react";
-import type {
-  AudioExportOptions,
-  LoadedAudioTrack,
-  DynamicRangeCompressorConfig,
-} from "../types/audio";
-import { ffmpegService } from "../services/ffmpegService";
-import { prepareInWorker } from "../services/prepareService";
-import {
-  checkInputSize,
-  checkPcmBudget,
-  defaultOptions,
-} from "../utils/exportOptions";
-import { AudioStudioPlayer } from "../utils/audioPlayer";
-import { findNearestZeroCrossing, assertRegion } from "../utils/zeroCrossing";
-import { validateLoop } from "../utils/audioMetadata";
+import { useRef, useState } from "react";
+import type { LoadedAudioTrack } from "../types/audio";
+import { useJobState } from "../hooks/useJobState";
+import { useLoopBounds } from "../hooks/useLoopBounds";
+import { useSourcePreview } from "../hooks/useSourcePreview";
+import { useStudioExport } from "../hooks/useStudioExport";
+import { useStudioPlayer } from "../hooks/useStudioPlayer";
+import { useStudioShortcuts } from "../hooks/useStudioShortcuts";
+import { useTrackLoader } from "../hooks/useTrackLoader";
 import { ExportSettings } from "./ExportSettings";
 import { WaveformVisualizer } from "./waveform/WaveformVisualizer";
-const compressorDefault: DynamicRangeCompressorConfig = {
-  enabled: false,
-  thresholdDb: -18,
-  ratio: 4,
-  attackMs: 20,
-  releaseMs: 250,
-  makeupGainDb: 2,
-};
-interface ExportResult {
-  url: string;
-  name: string;
-  revision: string;
-  warnings: string[];
-  sampleRate: number;
-  channels: number;
-}
 export function LoopStudio({ active = true }: { active?: boolean }) {
   const [track, setTrack] = useState<LoadedAudioTrack | null>(null);
-  const [start, setStart] = useState(0);
-  const [end, setEnd] = useState(1);
-  const [draftStart, setDraftStart] = useState("0");
-  const [draftEnd, setDraftEnd] = useState("1");
-  const [playing, setPlaying] = useState(false);
-  const [looping, setLooping] = useState(true);
-  const [time, setTime] = useState(0);
-  const [volume, setVolume] = useState(1);
-  const [options, setOptions] = useState<AudioExportOptions>(defaultOptions);
-  const [compressor, setCompressor] = useState(compressorDefault);
-  const [regionOnly, setRegionOnly] = useState(false);
-  const [crossfade, setCrossfade] = useState(0);
-  const [repeats, setRepeats] = useState(1);
-  const [loading, setLoading] = useState(false);
-  const [exporting, setExporting] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [status, setStatus] = useState("");
-  const [error, setError] = useState("");
-  const [result, setResult] = useState<ExportResult | null>(null);
-  const [prepared, setPrepared] = useState(false);
-  const player = useRef<AudioStudioPlayer | null>(null);
   const input = useRef<HTMLInputElement>(null);
-  const loadController = useRef<AbortController | null>(null);
-  const exportController = useRef<AbortController | null>(null);
-  const generation = useRef(0);
-  const exportLock = useRef(false);
-  const resultUrl = useRef<string | null>(null);
-  useEffect(() => {
-    const p = new AudioStudioPlayer();
-    player.current = p;
-    p.onTimeUpdate(setTime);
-    p.onStateChange(setPlaying);
-    return () => {
-      generation.current++;
-      loadController.current?.abort();
-      exportController.current?.abort();
-      p.dispose();
-      if (resultUrl.current) URL.revokeObjectURL(resultUrl.current);
-    };
-  }, []);
-  useEffect(() => {
-    if (!active) player.current?.pause();
-  }, [active]);
-  useEffect(() => {
-    setDraftStart(String(start));
-    setDraftEnd(String(end));
-  }, [start, end]);
-  useEffect(() => {
-    if (track) {
-      player.current?.loadBuffer(
-        track.audioBuffer,
-        start / track.sampleRate,
-        end / track.sampleRate,
-      );
-      setPrepared(false);
-    }
-  }, [track, start, end, crossfade, repeats]);
-  useEffect(() => {
-    player.current?.setLooping(looping);
-  }, [looping]);
-  const revision = JSON.stringify({
-    id: track?.id,
+  const job = useJobState();
+  const { loading, exporting, progress, status, error, setError } = job;
+  const { loadController, exportController } = job;
+  const playback = useStudioPlayer(active, setError);
+  const { player, playing, looping, setLooping } = playback;
+  const { time, volume, changeVolume, prepared } = playback;
+  const bounds = useLoopBounds(track, job);
+  const { start, end, draftStart, draftEnd } = bounds;
+  const { setDraftStart, setDraftEnd } = bounds;
+  const { changeBounds, commitDraft, snap } = bounds;
+  const exporter = useStudioExport(track, bounds, job, playback);
+  const { options, setOptions, compressor, setCompressor } = exporter;
+  const { regionOnly, setRegionOnly, crossfade, setCrossfade } = exporter;
+  const { repeats, setRepeats, fadeFrames } = exporter;
+  const { result, resultIsStale, audition, exportAudio } = exporter;
+  const sourcePreview = useSourcePreview(
+    playback,
+    track,
     start,
     end,
-    options,
-    compressor,
-    regionOnly,
     crossfade,
     repeats,
-  });
-  useEffect(() => {
-    if (!active) return;
-    const key = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (
-        e.repeat ||
-        e.altKey ||
-        e.ctrlKey ||
-        e.metaKey ||
-        document.querySelector("dialog[open]") ||
-        t.closest('button,a,input,select,textarea,[contenteditable="true"]')
-      )
-        return;
-      if (e.code === "Space") {
-        e.preventDefault();
-        void player.current?.togglePlay().catch((err) => setError(String(err)));
-      }
-      if (e.key.toLowerCase() === "l") {
-        e.preventDefault();
-        setLooping((v) => !v);
-      }
-    };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [active]);
-  async function load(file: File, stream = 0) {
-    if (exportLock.current) return;
-    loadController.current?.abort();
-    const abort = new AbortController();
-    loadController.current = abort;
-    const token = ++generation.current;
-    setLoading(true);
-    setError("");
-    player.current?.pause();
-    try {
-      checkInputSize(file.size);
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      const ext = file.name.split(".").pop() ?? "bin";
-      const info = await ffmpegService.inspectAudio(
-        bytes,
-        ext,
-        stream,
-        abort.signal,
-        (p, s) => {
-          if (token === generation.current) {
-            setProgress(p);
-            setStatus(s);
-          }
-        },
-      );
-      checkPcmBudget(
-        Math.ceil(info.duration * info.sampleRate),
-        info.channels,
-        3,
-      );
-      // Decode in a source-rate context, not the output-device context.
-      const context = new OfflineAudioContext(
-        info.channels,
-        1,
-        info.sampleRate,
-      );
-      let buffer: AudioBuffer;
-      if (stream === 0) {
-        try {
-          buffer = await context.decodeAudioData(bytes.slice().buffer);
-        } catch {
-          const pcm = await ffmpegService.decodeAudio(
-            bytes,
-            ext,
-            info,
-            stream,
-            abort.signal,
-          );
-          buffer = await context.decodeAudioData(pcm.buffer as ArrayBuffer);
-        }
-      } else {
-        const pcm = await ffmpegService.decodeAudio(
-          bytes,
-          ext,
-          info,
-          stream,
-          abort.signal,
-        );
-        buffer = await context.decodeAudioData(pcm.buffer as ArrayBuffer);
-      }
-      if (abort.signal.aborted || token !== generation.current) return;
-      checkPcmBudget(buffer.length, buffer.numberOfChannels, 3);
-      let detected = info.loop;
-      if (detected) {
-        try {
-          validateLoop(detected, buffer.length);
-        } catch (err) {
-          info.warnings.push(String(err));
-          detected = undefined;
-        }
-      }
-      setOptions((v) => ({ ...v, audioStream: stream }));
-      setTrack({
-        id: crypto.randomUUID(),
-        name: file.name,
-        file,
-        audioBuffer: buffer,
-        duration: buffer.duration,
-        sampleRate: buffer.sampleRate,
-        channels: buffer.numberOfChannels,
-        detectedLoop: detected,
-        info: {
-          ...info,
-          frames: buffer.length,
-          duration: buffer.duration,
-          loop: detected,
-        },
-      });
-      setStart(detected?.loopStartSample ?? 0);
-      setEnd(detected?.loopEndSample ?? buffer.length);
-      setResult(null);
-      if (resultUrl.current) URL.revokeObjectURL(resultUrl.current);
-      resultUrl.current = null;
-      setStatus("Source loaded. Existing valid loop markers are retained.");
-    } catch (err) {
-      if (token === generation.current)
-        setError(
-          abort.signal.aborted
-            ? "Load cancelled."
-            : err instanceof Error
-              ? err.message
-              : String(err),
-        );
-    } finally {
-      if (token === generation.current) setLoading(false);
-    }
-  }
-  function changeBounds(a: number, b: number) {
-    if (!track) return;
-    try {
-      assertRegion(track.audioBuffer.length, a, b);
-      setStart(a);
-      setEnd(b);
-      setError("");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    }
-  }
-  function commitDraft() {
-    const a = Number(draftStart),
-      b = Number(draftEnd);
-    if (draftStart === "" || draftEnd === "") {
-      setError("Both frame values are required.");
-      setDraftStart(String(start));
-      setDraftEnd(String(end));
-      return;
-    }
-    changeBounds(a, b);
-    if (
-      !Number.isInteger(a) ||
-      !Number.isInteger(b) ||
-      a < 0 ||
-      b <= a ||
-      b > (track?.audioBuffer.length ?? 0)
-    ) {
-      setDraftStart(String(start));
-      setDraftEnd(String(end));
-    }
-  }
-  function snap(which: "start" | "end" | "both") {
-    if (!track) return;
-    let a = start,
-      b = end;
-    const messages: string[] = [];
-    if (which !== "end") {
-      const res = findNearestZeroCrossing(
-        track.audioBuffer,
-        a,
-        2500,
-        "rising",
-        0,
-        b - 1,
-      );
-      if (res.found) a = res.sample;
-      else messages.push("No nearby start crossing found.");
-    }
-    if (which !== "start") {
-      const res = findNearestZeroCrossing(
-        track.audioBuffer,
-        b,
-        2500,
-        "rising",
-        a + 1,
-        track.audioBuffer.length - 1,
-      );
-      if (res.found) b = res.sample;
-      else messages.push("No nearby end crossing found.");
-    }
-    changeBounds(a, b);
-    setStatus(
-      messages.join(" ") ||
-        "Snapped to nearby channel-1 crossings. Audition the transition; snapping cannot guarantee a click-free stereo join.",
+  );
+  useStudioShortcuts(active, playback);
+  const load = useTrackLoader(job, playback, (loaded, stream) => {
+    setOptions((v) => ({ ...v, audioStream: stream }));
+    setTrack(loaded);
+    bounds.reset(
+      loaded.detectedLoop?.loopStartSample ?? 0,
+      loaded.detectedLoop?.loopEndSample ?? loaded.audioBuffer.length,
     );
-  }
-  async function audition() {
-    if (!track || !player.current || exportLock.current) return;
-    exportLock.current = true;
-    setExporting(true);
-    setError("");
-    const abort = new AbortController();
-    exportController.current = abort;
-    try {
-      setStatus("Preparing crossfade audition…");
-      const pcm = await prepareInWorker(
-        track.audioBuffer,
-        start,
-        end,
-        crossfade,
-        1,
-        abort.signal,
-      );
-      const ctx = new OfflineAudioContext(track.channels, 1, track.sampleRate);
-      const buffer = await ctx.decodeAudioData(pcm.wav);
-      if (abort.signal.aborted) return;
-      player.current.loadBuffer(buffer);
-      player.current.setLooping(true);
-      setLooping(true);
-      setPrepared(true);
-      await player.current.play();
-      setStatus(
-        "Auditioning the prepared loop. DSP and normalization remain export-only.",
-      );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      exportLock.current = false;
-      setExporting(false);
-      exportController.current = null;
-    }
-  }
-  function sourcePreview() {
-    if (track) {
-      player.current?.loadBuffer(
-        track.audioBuffer,
-        start / track.sampleRate,
-        end / track.sampleRate,
-      );
-      player.current?.setLooping(looping);
-      setPrepared(false);
-    }
-  }
-  async function exportAudio() {
-    if (!track || exportLock.current || loading) return;
-    exportLock.current = true;
-    setExporting(true);
-    setError("");
-    setProgress(0);
-    const abort = new AbortController();
-    exportController.current = abort;
-    const snapshot = revision;
-    try {
-      let bytes: Uint8Array;
-      let ext: string;
-      let bounds = { loopStartSample: start, loopEndSample: end };
-      if (regionOnly) {
-        setStatus("Preparing loop region…");
-        const pcm = await prepareInWorker(
-          track.audioBuffer,
-          start,
-          end,
-          crossfade,
-          repeats,
-          abort.signal,
-        );
-        bytes = new Uint8Array(pcm.wav);
-        ext = "wav";
-        bounds = { loopStartSample: 0, loopEndSample: pcm.loopFrames };
-      } else {
-        bytes = new Uint8Array(await track.file.arrayBuffer());
-        ext = track.file.name.split(".").pop() ?? "bin";
-      }
-      const out = await ffmpegService.transcodeAudio(
-        bytes,
-        ext,
-        {
-          ...options,
-          audioStream: regionOnly ? 0 : options.audioStream,
-          dynamicRangeCompressor: compressor,
-        },
-        undefined,
-        (p, s) => {
-          setProgress(p);
-          setStatus(s);
-        },
-        bounds,
-        abort.signal,
-      );
-      if (abort.signal.aborted) return;
-      const url = URL.createObjectURL(out.blob);
-      if (resultUrl.current) URL.revokeObjectURL(resultUrl.current);
-      resultUrl.current = url;
-      setResult({
-        url,
-        name: `${track.name.replace(/\.[^.]+$/, "")}${regionOnly ? `_loop_${repeats}x` : "_with_loop"}.${out.fileName.split(".").pop()}`,
-        revision: snapshot,
-        warnings: out.warnings,
-        sampleRate: out.info.sampleRate,
-        channels: out.info.channels,
-      });
-      setStatus(
-        "Export complete. You can audition/download the rendered result below.",
-      );
-    } catch (err) {
-      setError(
-        abort.signal.aborted
-          ? "Export cancelled. Previous output, if present, is unchanged."
-          : err instanceof Error
-            ? err.message
-            : String(err),
-      );
-    } finally {
-      exportLock.current = false;
-      setExporting(false);
-      exportController.current = null;
-    }
-  }
-  const fadeFrames = track
-    ? Math.min(
-        Math.floor((crossfade * track.sampleRate) / 1000),
-        Math.floor((end - start) / 2),
-      )
-    : 0;
+    exporter.clearResult();
+  });
   return (
     <section className="workspace" aria-labelledby="studio-heading">
       <h2 id="studio-heading">Loop & edit studio</h2>
@@ -554,13 +168,7 @@ export function LoopStudio({ active = true }: { active?: boolean }) {
             }}
           />
           <div className="panel actions">
-            <button
-              onClick={() =>
-                void player.current
-                  ?.togglePlay()
-                  .catch((err) => setError(String(err)))
-              }
-            >
+            <button onClick={playback.togglePlay}>
               {playing ? "Pause" : "Play"}
             </button>
             <button
@@ -595,11 +203,7 @@ export function LoopStudio({ active = true }: { active?: boolean }) {
                 max={1}
                 step={0.01}
                 value={volume}
-                onChange={(e) => {
-                  const v = Number(e.target.value);
-                  setVolume(v);
-                  player.current?.setVolume(v);
-                }}
+                onChange={(e) => changeVolume(Number(e.target.value))}
               />
             </label>
             <span>
@@ -854,9 +458,9 @@ export function LoopStudio({ active = true }: { active?: boolean }) {
           {result && (
             <div className="panel">
               <h3>
-                {result.revision === revision
-                  ? "Rendered output ready"
-                  : "Previous rendered output — settings have changed"}
+                {resultIsStale
+                  ? "Previous rendered output — settings have changed"
+                  : "Rendered output ready"}
               </h3>
               <p className="filename">{result.name}</p>
               <p>
