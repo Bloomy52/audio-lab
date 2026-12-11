@@ -15,7 +15,7 @@ import { AudioStudioPlayer } from "../utils/audioPlayer";
 import { findNearestZeroCrossing, assertRegion } from "../utils/zeroCrossing";
 import { validateLoop } from "../utils/audioMetadata";
 import { ExportSettings } from "./ExportSettings";
-import { WaveformVisualizer } from "./WaveformVisualizer";
+import { WaveformVisualizer } from "./waveform/WaveformVisualizer";
 const compressorDefault: DynamicRangeCompressorConfig = {
   enabled: false,
   thresholdDb: -18,
