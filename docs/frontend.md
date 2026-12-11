@@ -94,3 +94,12 @@ with `useToolEnabled(id)`.
   are in `components/studio/meter.ts`: -48 to 0 dBFS in 2 dB segments, amber
   from -12 dB, red from -3 dB, instant rise, 24 dB/s fall, 1 s peak hold.
   The canvas has `data-peak-db` with the current level.
+- **Loop preview** (on by default in Loop): a panel under the waveform with
+  the loop drawn three times back to back (joins marked) and the 12 ms
+  either side of the join at sample level. Below them, "Step at the join"
+  (the jump from the loop's last frame to its first) and "Largest step
+  nearby" (the biggest sample-to-sample change around it): a join that steps
+  no more than the audio nearby is seamless, a much larger step is heard as a
+  click. It shows the loop as marked, without the export crossfade.
+  Measurements are in `components/studio/loopJoin.ts`; both views share the
+  waveform's envelope cache (`bufferEnvelopes`).

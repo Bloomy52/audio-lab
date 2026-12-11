@@ -515,7 +515,8 @@ test("themes apply to the page and waveform, persist, and stay accessible", asyn
       "data-theme",
       name.toLowerCase(),
     );
-    // A spot below the time band (plain or ruler) and above the waveform.
+    // Just below the time band (24 px plain, 36 px ruler), above the waveform
+    // even when a tool such as the loop preview makes the canvas shorter.
     await expect
       .poll(() =>
         canvas.evaluate((el: HTMLCanvasElement) => {
@@ -524,7 +525,7 @@ test("themes apply to the page and waveform, persist, and stay accessible", asyn
             .getContext("2d")!
             .getImageData(
               Math.round(60 * dpr),
-              Math.round(70 * dpr),
+              Math.round(40 * dpr),
               1,
               1,
             ).data;
@@ -613,4 +614,41 @@ test("level meter reads the playing source and follows its tool setting", async 
   await expect(meter).toHaveCount(0);
   await page.getByRole("checkbox", { name: /^Level meter/ }).check();
   await expect(meter).toBeVisible();
+});
+
+test("loop preview measures the join and follows its tool setting", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await openAudio(page, payload("preview.wav", 8));
+  const preview = page.getByRole("region", { name: "Loop preview" });
+  // The value beside a label in the join measurements.
+  const stat = (name: string) => preview.locator(`dt:text-is("${name}") + dd`);
+  const setBounds = async (start: number, end: number) => {
+    for (const [name, value] of [
+      ["Loop start frame", start],
+      ["Loop end frame", end],
+    ] as const) {
+      const input = page.getByRole("spinbutton", { name, exact: true });
+      await input.fill(String(value));
+      await input.press("Enter");
+    }
+  };
+
+  // Off in Refined; on by default in Loop.
+  await expect(preview).toHaveCount(0);
+  await page.getByRole("button", { name: /^Theme:/ }).click();
+  await page.getByRole("radio", { name: /^Loop/ }).check();
+  await page.keyboard.press("Escape");
+  await expect(preview).toBeVisible();
+
+  // 8 s of a 440 Hz sine at 48 kHz is whole cycles: the join steps no more
+  // than the audio already does nearby.
+  await expect(stat("Step at the join")).toHaveText("−31 dBFS");
+  await expect(stat("Largest step nearby")).toHaveText("−31 dBFS");
+
+  // Ending mid-cycle makes a jump well above anything nearby.
+  await setBounds(1000, 100050);
+  await expect(stat("Step at the join")).toHaveText("−20 dBFS");
+  await expect(stat("Largest step nearby")).toHaveText("−31 dBFS");
 });

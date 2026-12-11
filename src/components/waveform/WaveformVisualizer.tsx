@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "../../hooks/useTheme";
 import { useToolEnabled } from "../../hooks/useTools";
 import { drawWaveform } from "./drawWaveform";
-import { envelopes } from "./envelope";
+import { bufferEnvelopes } from "./envelope";
 import { readWaveformTheme } from "./theme";
 import { ZoomControls } from "./ZoomControls";
 interface Props {
@@ -43,12 +43,7 @@ export function WaveformVisualizer({
     end: number;
   } | null>(null);
   const cache = useMemo(
-    () =>
-      buffer
-        ? Array.from({ length: buffer.numberOfChannels }, (_, ch) =>
-            envelopes(buffer.getChannelData(ch)),
-          )
-        : [],
+    () => (buffer ? bufferEnvelopes(buffer) : []),
     [buffer],
   );
   useEffect(() => {
