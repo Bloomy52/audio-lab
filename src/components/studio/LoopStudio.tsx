@@ -17,6 +17,7 @@ import { ExportContentPanel } from "./ExportContentPanel";
 import { ExportResultPanel } from "./ExportResultPanel";
 import { JobStatus } from "./JobStatus";
 import { LevelMeter } from "./LevelMeter";
+import { LoopPreview } from "./LoopPreview";
 import { LoopBoundsPanel } from "./LoopBoundsPanel";
 import { TrackInfo } from "./TrackInfo";
 import { TransportBar } from "./TransportBar";
@@ -39,6 +40,7 @@ export function LoopStudio({ active = true }: { active?: boolean }) {
   );
   useStudioShortcuts(active, playback);
   const meterOn = useToolEnabled("levelMeter");
+  const previewOn = useToolEnabled("loopPreview");
   const load = useTrackLoader(job, playback, (loaded, stream) => {
     exporter.setOptions((v) => ({ ...v, audioStream: stream }));
     setTrack(loaded);
@@ -103,6 +105,13 @@ export function LoopStudio({ active = true }: { active?: boolean }) {
                     if (playback.prepared) sourcePreview();
                     playback.player.current?.seek(t);
                   }}
+                />
+              ),
+              loopPreview: previewOn && (
+                <LoopPreview
+                  buffer={track.audioBuffer}
+                  start={start}
+                  end={end}
                 />
               ),
               transport: (

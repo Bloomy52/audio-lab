@@ -1,4 +1,4 @@
-import type { Envelope } from "./envelope";
+import { peakRange, type Envelope } from "./envelope";
 import { rulerTicks } from "./ruler";
 import type { WaveformTheme } from "./theme";
 
@@ -56,7 +56,6 @@ export function drawWaveform(
     const mid = bandTop + height / 2;
     const data = buffer.getChannelData(ch);
     const perPixel = (visible * buffer.sampleRate) / w;
-    const level = cache[ch].filter((l) => l.step <= perPixel).at(-1);
     ctx.strokeStyle = theme.channels[ch === 0 ? 0 : 1];
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -72,24 +71,7 @@ export function drawWaveform(
           Math.ceil((origin + ((x + 1) / w) * visible) * buffer.sampleRate),
         ),
       );
-      let min = 1,
-        max = -1;
-      if (level) {
-        for (
-          let b = Math.floor(first / level.step);
-          b <=
-          Math.min(level.min.length - 1, Math.floor((last - 1) / level.step));
-          b++
-        ) {
-          min = Math.min(min, level.min[b]);
-          max = Math.max(max, level.max[b]);
-        }
-      } else {
-        for (let i = first; i < last; i++) {
-          min = Math.min(min, data[i]);
-          max = Math.max(max, data[i]);
-        }
-      }
+      const { min, max } = peakRange(cache[ch], data, first, last, perPixel);
       if (min <= max) {
         ctx.moveTo(x, mid - max * height * 0.42);
         ctx.lineTo(x, mid - min * height * 0.42 + 0.5);

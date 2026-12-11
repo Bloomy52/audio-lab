@@ -40,7 +40,7 @@ export const THEMES = [
     name: "Loop",
     description: "Deep violet, with coral where the loop joins.",
     swatches: ["#15132a", "#7c6cff", "#ff8a5b"],
-    tools: [] as readonly ToolId[],
+    tools: ["loopPreview"] as readonly ToolId[],
   },
 ] as const;
 

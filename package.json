@@ -9,7 +9,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint src tests scripts local vite.config.ts playwright.config.ts",
     "preview": "vite preview",
-    "test": "node --test tests/audio.test.mjs tests/engine.test.mjs tests/player.test.mjs tests/ruler.test.mjs tests/meter.test.mjs",
+    "test": "node --test tests/audio.test.mjs tests/engine.test.mjs tests/player.test.mjs tests/ruler.test.mjs tests/meter.test.mjs tests/loopJoin.test.mjs",
     "test:fixtures": "node --test tests/fixtures.test.mjs",
     "test:browser": "playwright test",
     "sync:engine": "node scripts/sync-engine.mjs",
