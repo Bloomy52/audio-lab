@@ -5,6 +5,7 @@ import { useSourcePreview } from "../../hooks/useSourcePreview";
 import { useStudioExport } from "../../hooks/useStudioExport";
 import { useStudioPlayer } from "../../hooks/useStudioPlayer";
 import { useStudioShortcuts } from "../../hooks/useStudioShortcuts";
+import { useToolEnabled } from "../../hooks/useTools";
 import { useTrackLoader } from "../../hooks/useTrackLoader";
 import type { LoadedAudioTrack } from "../../types/audio";
 import { FileDropzone } from "../common/FileDropzone";
@@ -15,6 +16,7 @@ import { CompressorPanel } from "./CompressorPanel";
 import { ExportContentPanel } from "./ExportContentPanel";
 import { ExportResultPanel } from "./ExportResultPanel";
 import { JobStatus } from "./JobStatus";
+import { LevelMeter } from "./LevelMeter";
 import { LoopBoundsPanel } from "./LoopBoundsPanel";
 import { TrackInfo } from "./TrackInfo";
 import { TransportBar } from "./TransportBar";
@@ -36,6 +38,7 @@ export function LoopStudio({ active = true }: { active?: boolean }) {
     exporter.repeats,
   );
   useStudioShortcuts(active, playback);
+  const meterOn = useToolEnabled("levelMeter");
   const load = useTrackLoader(job, playback, (loaded, stream) => {
     exporter.setOptions((v) => ({ ...v, audioStream: stream }));
     setTrack(loaded);
@@ -106,6 +109,14 @@ export function LoopStudio({ active = true }: { active?: boolean }) {
                 <TransportBar
                   playback={playback}
                   loop={{ start, end, sampleRate: track.sampleRate }}
+                  meter={
+                    meterOn && (
+                      <LevelMeter
+                        playback={playback}
+                        channels={track.channels}
+                      />
+                    )
+                  }
                   onRewind={() => seekSource(0)}
                   onJumpToLoopStart={() => seekSource(start / track.sampleRate)}
                 />

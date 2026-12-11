@@ -140,6 +140,10 @@
   --color-loop-out: #ffe1a8;
   --color-loop-ink: #2a1a00;
   --color-playhead: #fff3dc;
+  --color-meter-low: #ffb547;
+  --color-meter-mid: #ffd27a;
+  --color-meter-high: #ff6b4a;
+  --color-meter-off: #2e2416;
 }
 
 /* Physical keys: lit from above, with a short shadow underneath. */
@@ -256,6 +260,10 @@
   --color-loop-out: #f2c230;
   --color-loop-ink: #261d00;
   --color-playhead: #ff6b5a;
+  --color-meter-low: #c9d3dd;
+  --color-meter-mid: #f2c230;
+  --color-meter-high: #ff6b5a;
+  --color-meter-off: #252e38;
 }
 
 /* Readouts and frame fields use Recursive's monospaced axis. */
@@ -347,6 +355,10 @@
   --color-loop-out: #e5484d;
   --color-loop-ink: #0f1412;
   --color-playhead: #f0e6c8;
+  --color-meter-low: #5fd3a0;
+  --color-meter-mid: #f0c36a;
+  --color-meter-high: #e5484d;
+  --color-meter-off: #24302b;
 }
 
 [data-theme="console"] button,
@@ -457,6 +469,10 @@
   --color-loop-out: #ff8a5b;
   --color-loop-ink: #2b1206;
   --color-playhead: #eceaf7;
+  --color-meter-low: #b0a6ff;
+  --color-meter-mid: #ffc38a;
+  --color-meter-high: #ff5c7a;
+  --color-meter-off: #221f42;
 }
 
 [data-theme="loop"] h1,

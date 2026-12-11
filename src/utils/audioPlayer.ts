@@ -14,6 +14,12 @@ export class AudioStudioPlayer {
   private frame: number | null = null;
   private timeCallback: ((time: number) => void) | null = null;
   private stateCallback: ((playing: boolean) => void) | null = null;
+  // Level metering, created on first use: the source is split per channel
+  // into analysers, before the monitor volume, so the meter shows the audio's
+  // own level whatever the volume is set to.
+  private meterSplit: ChannelSplitterNode | null = null;
+  private analysers: AnalyserNode[] = [];
+  private meterData: Float32Array<ArrayBuffer> | null = null;
   getContext() {
     if (!this.ctx) {
       this.ctx = new AudioContext();
@@ -83,6 +89,7 @@ export class AudioStudioPlayer {
     s.loopStart = this.loopStart;
     s.loopEnd = this.loopEnd;
     s.connect(this.gain!);
+    if (this.meterSplit) s.connect(this.meterSplit);
     s.onended = () => {
       if (this.source === s) {
         this.stop();
@@ -133,6 +140,43 @@ export class AudioStudioPlayer {
       this.loopStart + ((t - this.loopEnd) % (this.loopEnd - this.loopStart))
     );
   }
+  /** Start measuring levels for a meter. Safe to call more than once. */
+  enableMetering() {
+    if (this.meterSplit) return;
+    const ctx = this.getContext();
+    const split = ctx.createChannelSplitter(2);
+    this.analysers = [0, 1].map((channel) => {
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 2048;
+      split.connect(analyser, channel);
+      return analyser;
+    });
+    this.meterSplit = split;
+    this.source?.connect(split);
+  }
+  /** Stop measuring levels and release the metering nodes. */
+  disableMetering() {
+    this.analysers.forEach((a) => a.disconnect());
+    this.meterSplit?.disconnect();
+    this.analysers = [];
+    this.meterSplit = null;
+  }
+  /**
+   * Peak level of each channel (0–1, linear) over the last ~43 ms. One entry
+   * for mono, two for stereo; all zero while paused or before metering starts.
+   */
+  getLevels(): number[] {
+    const channels = Math.min(2, this.buffer?.numberOfChannels ?? 1);
+    if (!this.playing || !this.analysers.length)
+      return Array.from({ length: channels }, () => 0);
+    const data = (this.meterData ??= new Float32Array(2048));
+    return this.analysers.slice(0, channels).map((analyser) => {
+      analyser.getFloatTimeDomainData(data);
+      let peak = 0;
+      for (const v of data) peak = Math.max(peak, Math.abs(v));
+      return peak;
+    });
+  }
   getIsPlaying() {
     return this.playing;
   }
@@ -169,6 +213,7 @@ export class AudioStudioPlayer {
     this.buffer = null;
     this.timeCallback = null;
     this.stateCallback = null;
+    this.disableMetering();
     this.gain?.disconnect();
     void this.ctx?.close();
     this.ctx = null;

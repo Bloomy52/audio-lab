@@ -33,7 +33,7 @@ export const THEMES = [
     name: "Console",
     description: "Console green, cream labels, green In and red Out.",
     swatches: ["#18201d", "#e8e2d0", "#e5484d"],
-    tools: [] as readonly ToolId[],
+    tools: ["levelMeter"] as readonly ToolId[],
   },
   {
     id: "loop",

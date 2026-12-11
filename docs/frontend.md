@@ -87,3 +87,10 @@ with `useToolEnabled(id)`.
   frames; steps are round in seconds when that is a whole number of frames,
   otherwise round in frames (`components/waveform/ruler.ts`, unit-tested in
   `tests/ruler.test.mjs`). The canvas has `data-frame-ruler="on|off"`.
+- **Level meter** (on by default in Console): a segmented peak meter per
+  channel in the transport while audio plays. It measures the source before
+  the monitor volume, through analysers the player creates on first use
+  (`AudioStudioPlayer.enableMetering` / `getLevels`). Scale and ballistics
+  are in `components/studio/meter.ts`: -48 to 0 dBFS in 2 dB segments, amber
+  from -12 dB, red from -3 dB, instant rise, 24 dB/s fall, 1 s peak hold.
+  The canvas has `data-peak-db` with the current level.

@@ -60,4 +60,10 @@
   --color-loop-out: #22d3ee;
   --color-loop-ink: #04201c;
   --color-playhead: #fb7185;
+
+  /* Level meter. */
+  --color-meter-low: #2dd4bf;
+  --color-meter-mid: #f4d299;
+  --color-meter-high: #fb7185;
+  --color-meter-off: #16233a;
 }
