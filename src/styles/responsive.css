@@ -1,24 +1,54 @@
 /* Small-screen overrides. Imported last so they win. */
 
 @media (max-width: 600px) {
-  .settings {
-    grid-template-columns: 1fr;
+  .workspace {
+    padding: 12px;
   }
-  .settings .check,
-  .settings p {
-    grid-column: auto;
-  }
-  .header nav {
+
+  .workspaces {
+    order: 3;
     width: 100%;
   }
-  .header nav button {
+
+  .workspaces button {
     flex: 1;
   }
-  .panel,
-  .settings,
-  .waveform {
-    padding: 0.9rem;
+
+  /* The readouts take their own row under the buttons. */
+  .readouts {
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
   }
+
+  .wave-tools .hint {
+    margin-left: 0;
+  }
+
+  /* Queue rows stack: name on top, details and actions below. */
+  .queue-head {
+    display: none;
+  }
+
+  .queue-row {
+    grid-template-columns: 1fr auto auto;
+    gap: 6px 10px;
+  }
+
+  .queue-name {
+    grid-column: 1 / -1;
+  }
+
+  .queue-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+
+  .statusbar .footer-links {
+    margin-left: 0;
+  }
+
+  /* Prevent iOS zooming into focused fields. */
   input,
   select,
   textarea {

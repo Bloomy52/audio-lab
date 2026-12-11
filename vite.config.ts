@@ -42,6 +42,9 @@ export default defineConfig({
   base: "./",
   plugins: [react(), tailwindcss(), lockfile()],
   optimizeDeps: { exclude: ["@ffmpeg/ffmpeg"] },
-  server: { headers: isolation },
+  // A fixed port of its own, so an open tab from another Vite project on the
+  // default 5173 can't request its modules from this server. strictPort fails
+  // loudly instead of silently moving to another port.
+  server: { headers: isolation, port: 5180, strictPort: true },
   preview: { headers: isolation },
 });

@@ -37,11 +37,29 @@ export function BatchConverter() {
         </p>
       }
       queue={
-        <ul className="queue">
-          {batch.queue.map((item) => (
-            <QueueItem key={item.id} item={item} batch={batch} />
-          ))}
-        </ul>
+        batch.queue.length ? (
+          <div className="queue">
+            <div className="queue-head" aria-hidden="true">
+              <span>File</span>
+              <span>Size</span>
+              <span>To</span>
+              <span>Status</span>
+              <span />
+            </div>
+            <ul>
+              {batch.queue.map((item) => (
+                <QueueItem key={item.id} item={item} batch={batch} />
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <div className="queue queue-empty">
+            <p>
+              No files yet. Files stay in this browser; a batch uses the output
+              settings on the right, and adding files is paused while it runs.
+            </p>
+          </div>
+        )
       }
     />
   );

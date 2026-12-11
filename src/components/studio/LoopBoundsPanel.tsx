@@ -11,14 +11,14 @@ export function LoopBoundsPanel({
   disabled: boolean;
 }) {
   const { start, end, commitDraft, changeBounds, snap } = bounds;
-  const { detectedLoop, sampleRate } = track;
+  const { detectedLoop } = track;
   const commitOnEnter = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") commitDraft();
   };
   return (
     <fieldset disabled={disabled} className="panel">
-      <legend>Loop bounds (source frames, exclusive end)</legend>
-      <div className="actions">
+      <legend>Loop bounds</legend>
+      <div className="fields">
         <label>
           Loop start frame
           <input
@@ -45,20 +45,22 @@ export function LoopBoundsPanel({
             onKeyDown={commitOnEnter}
           />
         </label>
-        <button onClick={() => changeBounds(0, track.audioBuffer.length)}>
-          Select full track
-        </button>
       </div>
-      <p>
-        Start {(start / sampleRate).toFixed(6)} s · end{" "}
-        {(end / sampleRate).toFixed(6)} s · length{" "}
-        {((end - start) / sampleRate).toFixed(6)} s
-      </p>
-      <div className="actions">
+      <div
+        className="segmented"
+        role="group"
+        aria-label="Snap to zero crossing"
+      >
         <button onClick={() => snap("start")}>Snap loop in</button>
         <button onClick={() => snap("end")}>Snap loop out</button>
         <button onClick={() => snap("both")}>Snap both</button>
+      </div>
+      <div className="actions">
+        <button onClick={() => changeBounds(0, track.audioBuffer.length)}>
+          Select full track
+        </button>
         <button
+          className="quiet"
           onClick={() => {
             if (detectedLoop)
               changeBounds(
@@ -71,9 +73,10 @@ export function LoopBoundsPanel({
           Restore imported markers
         </button>
       </div>
-      <p>
-        Snapping adjusts channel-1 crossings and can change timing. It is
-        optional; imported markers stay unchanged unless you edit them.
+      <p className="hint">
+        Frames are source frames; the end frame is exclusive. Snapping moves a
+        point to the nearest zero crossing on channel 1, which can shift timing
+        slightly. Imported markers stay unchanged unless you edit them.
       </p>
     </fieldset>
   );

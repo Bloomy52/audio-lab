@@ -10,16 +10,19 @@ export function App() {
     <div className="app">
       <Header activeTab={activeTab} onTabChange={setActiveTab} />
       <main>
-        <div hidden={activeTab !== "studio"}>
+        <div className="workspace-slot" hidden={activeTab !== "studio"}>
           <LoopStudio active={activeTab === "studio"} />
         </div>
-        <div hidden={activeTab !== "batch"}>
+        <div className="workspace-slot" hidden={activeTab !== "batch"}>
           <BatchConverter />
         </div>
       </main>
-      <footer>
-        Audio Lab v{version} · Files stay on your device · Download results
-        before closing or refreshing this page
+      <footer className="statusbar">
+        <span>Audio Lab v{version}</span>
+        <span>
+          Files stay on your device. Download results before closing or
+          refreshing this page.
+        </span>
         <AboutDialogs version={version} />
       </footer>
     </div>

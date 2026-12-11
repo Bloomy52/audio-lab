@@ -8,7 +8,6 @@ export interface WaveformView {
   width: number;
   height: number;
   dpr: number;
-  zoom: number;
   /** First visible second, and how many seconds are visible. */
   origin: number;
   visible: number;
@@ -25,7 +24,6 @@ export function drawWaveform(
     width: w,
     height: h,
     dpr,
-    zoom,
     origin,
     visible,
     currentTimeSec,
@@ -38,20 +36,26 @@ export function drawWaveform(
   ctx.clearRect(0, 0, w, h);
   ctx.fillStyle = theme.background;
   ctx.fillRect(0, 0, w, h);
-  for (let i = 0; i <= 5; i++) {
-    const x = (i * w) / 5;
+  // Grid lines on round time steps, at least 80 px apart, so labels never
+  // collide however narrow the canvas is.
+  const step = gridStep(visible, w, 80);
+  const decimals = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+  ctx.font = "11px ui-sans-serif, system-ui, sans-serif";
+  for (
+    let t = Math.ceil(origin / step) * step;
+    t <= origin + visible;
+    t += step
+  ) {
+    const x = Math.round(tx(t)) + 0.5;
     ctx.strokeStyle = theme.grid;
     ctx.beginPath();
     ctx.moveTo(x, 0);
     ctx.lineTo(x, h);
     ctx.stroke();
+    const label = `${t.toFixed(decimals)}s`;
+    if (x + 4 + ctx.measureText(label).width > w) continue;
     ctx.fillStyle = theme.timeLabel;
-    ctx.font = "11px monospace";
-    ctx.fillText(
-      `${(origin + (visible * i) / 5).toFixed(zoom > 8 ? 4 : 2)}s`,
-      Math.min(x + 3, w - 80),
-      14,
-    );
+    ctx.fillText(label, x + 4, 14);
   }
   for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
     const top = 24 + (ch * (h - 24)) / buffer.numberOfChannels;
@@ -131,4 +135,12 @@ export function drawWaveform(
   ctx.moveTo(pos, 0);
   ctx.lineTo(pos, h);
   ctx.stroke();
+}
+
+/** The smallest 1/2/5 × 10^n step (seconds) that keeps grid lines `minPx` apart. */
+export function gridStep(visibleSec: number, widthPx: number, minPx: number) {
+  const raw = (visibleSec * minPx) / Math.max(1, widthPx);
+  const magnitude = 10 ** Math.floor(Math.log10(raw));
+  for (const m of [1, 2, 5, 10]) if (m * magnitude >= raw) return m * magnitude;
+  return 10 * magnitude;
 }
