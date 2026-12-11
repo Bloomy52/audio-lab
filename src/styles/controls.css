@@ -1,0 +1,89 @@
+/* Buttons, inputs, labels and other form controls. */
+
+/* Audio slider styling */
+input[type="range"] {
+  accent-color: var(--color-slider);
+}
+
+nav button[aria-pressed="true"],
+button[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-pressed-bg);
+  color: var(--color-pressed-text);
+}
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-button-border);
+  background: var(--color-button-bg);
+  color: var(--color-button-text);
+  border-radius: 0.6rem;
+  padding: 0.65rem 0.95rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-decoration: none;
+  min-height: 42px;
+}
+
+button:hover,
+.button:hover {
+  background: var(--color-button-hover-bg);
+  border-color: var(--color-button-hover-border);
+}
+
+button:disabled,
+fieldset:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+input:not([type="checkbox"]):not([type="range"]),
+select {
+  background: var(--color-input-bg);
+  border: 1px solid var(--color-input-border);
+  color: var(--color-input-text);
+  border-radius: 0.45rem;
+  padding: 0.6rem;
+  width: 100%;
+  min-width: 0;
+}
+
+input[type="range"] {
+  width: 100%;
+  min-width: 100px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  color: var(--color-label-text);
+  font-size: 0.85rem;
+}
+
+label.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+legend {
+  font-weight: 650;
+  color: var(--color-legend);
+  padding: 0 0.5rem;
+}
+
+progress {
+  accent-color: var(--color-accent);
+  width: min(100%, 320px);
+  height: 1rem;
+}
+
+audio {
+  display: block;
+  width: min(100%, 600px);
+  margin-top: 1rem;
+}

@@ -1,0 +1,49 @@
+/* Design tokens. Waveform canvas colors are in components/waveform/theme.ts. */
+
+:root {
+  color-scheme: dark;
+
+  --color-bg: #030712;
+  --color-bg-glow: #102239;
+  --color-header-bg: #080f20;
+  --color-panel-bg: #0d1729d9;
+  --color-dialog-bg: #0c192d;
+  --color-inset-bg: #07101f;
+  --color-input-bg: #0a1424;
+  --color-dropzone-bg: #0c1b2a;
+  --color-backdrop: #000b;
+  --color-scrollbar-track: #0f172a;
+  --color-scrollbar-thumb: #334155;
+  --color-scrollbar-thumb-hover: #475569;
+  --color-header-border: #27334b;
+  --color-panel-border: #2b3b53;
+  --color-footer-border: #25364d;
+  --color-dialog-border: #497087;
+  --color-dropzone-border: #356077;
+  --color-input-border: #3c506a;
+  --color-button-border: #39506b;
+  --color-button-bg: #15253c;
+  --color-button-text: #e7f6ff;
+  --color-button-hover-bg: #21435a;
+  --color-button-hover-border: #49c6cf;
+  --color-accent: #2dd4bf;
+  --color-pressed-bg: #123b40;
+  --color-pressed-text: #ccfbf1;
+  --color-slider: #06b6d4;
+  --color-focus: #67e8f9;
+  --color-brand: #5eead4;
+  --color-legend: #8ee4ee;
+  --color-link: #9fd0ff;
+  --color-text: #f3f4f6;
+  --color-dialog-text: #f3f7ff;
+  --color-input-text: #eef5ff;
+  --color-label-text: #d0dcec;
+  --color-body-text: #b0bfd3;
+  --color-subtitle-text: #a6b5ca;
+  --color-muted-text: #96a9c2;
+  --color-error-text: #fecdd3;
+  --color-error-bg: #4c1020;
+  --color-error-border: #9f2947;
+  --color-notice-text: #f4d299;
+  --color-success-text: #6ee7b7;
+}

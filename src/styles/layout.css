@@ -1,0 +1,87 @@
+/* Page structure: where things sit and how they space. Pairs with components/layout/. */
+
+.app {
+  min-height: 100vh;
+  background: radial-gradient(
+    ellipse at top,
+    var(--color-bg-glow) 0,
+    var(--color-bg) 60%
+  );
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1.25rem max(1rem, calc((100vw - 1160px) / 2));
+  border-bottom: 1px solid var(--color-header-border);
+  background: var(--color-header-bg);
+}
+
+.header h1 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  color: var(--color-brand);
+}
+
+.header p {
+  font-size: 0.8rem;
+  color: var(--color-subtitle-text);
+}
+
+nav,
+.actions,
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+main {
+  max-width: 1160px;
+  padding: 2rem 1rem;
+  margin: auto;
+}
+
+.workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.settings {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) minmax(160px, 2fr);
+  gap: 0.9rem 1.2rem;
+  align-items: center;
+}
+
+.settings .check,
+.settings p {
+  grid-column: 1/-1;
+}
+
+.control-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+}
+
+footer {
+  padding: 1.5rem;
+  border-top: 1px solid var(--color-footer-border);
+  color: var(--color-muted-text);
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 1.25rem;
+  margin-top: 0.75rem;
+}
