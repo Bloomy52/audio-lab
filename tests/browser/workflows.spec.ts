@@ -582,3 +582,35 @@ test("frame ruler follows the theme default until the person chooses", async ({
   await pickTheme("Refined");
   await expect(canvas).toHaveAttribute("data-frame-ruler", "off");
 });
+
+test("level meter reads the playing source and follows its tool setting", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await openAudio(page);
+  const meter = page.getByRole("img", { name: /Level meter/ });
+  const openPicker = () =>
+    page.getByRole("button", { name: /^Theme:/ }).click();
+
+  // Off in Refined; on by default in Console.
+  await expect(meter).toHaveCount(0);
+  await openPicker();
+  await page.getByRole("radio", { name: /^Console/ }).check();
+  await page.keyboard.press("Escape");
+  await expect(meter).toBeVisible();
+
+  // The test file is a sine at half amplitude: -6 dBFS.
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await expect.poll(() => meter.getAttribute("data-peak-db")).toBe("-6");
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await expect
+    .poll(() => meter.getAttribute("data-peak-db"), { timeout: 5000 })
+    .toBe("-48");
+
+  // Any theme can turn it on.
+  await openPicker();
+  await page.getByRole("radio", { name: /^Refined/ }).check();
+  await expect(meter).toHaveCount(0);
+  await page.getByRole("checkbox", { name: /^Level meter/ }).check();
+  await expect(meter).toBeVisible();
+});
