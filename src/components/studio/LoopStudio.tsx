@@ -22,6 +22,7 @@ import { LoopPreview } from "./LoopPreview";
 import { LoopBoundsPanel } from "./LoopBoundsPanel";
 import { SamplerPads } from "./SamplerPads";
 import { semitoneRate, sliceBounds, type SliceCount } from "./sampler";
+import { SignalScope } from "./SignalScope";
 import { TrackInfo } from "./TrackInfo";
 import { TransportBar } from "./TransportBar";
 
@@ -45,10 +46,20 @@ export function LoopStudio({ active = true }: { active?: boolean }) {
   const meterOn = useToolEnabled("levelMeter");
   const previewOn = useToolEnabled("loopPreview");
   const padsOn = useToolEnabled("slicePads");
+  const scopeOn = useToolEnabled("signalScope");
   const [sliceCount, setSliceCount] = useState<SliceCount>(8);
   const [semitones, setSemitones] = useState(0);
   const [selectedPad, setSelectedPad] = useState<number | null>(null);
   const [activePad, setActivePad] = useState<number | null>(null);
+  const [hoverFrame, setHoverFrame] = useState<number | null>(null);
+  const [lockLength, setLockLength] = useState(false);
+
+  useEffect(() => {
+    if (!scopeOn) {
+      setHoverFrame(null);
+      setLockLength(false);
+    }
+  }, [scopeOn]);
 
   useEffect(() => {
     if (!padsOn) {
@@ -114,6 +125,7 @@ export function LoopStudio({ active = true }: { active?: boolean }) {
     setTrack(loaded);
     setSelectedPad(null);
     setActivePad(null);
+    setHoverFrame(null);
     bounds.reset(
       loaded.detectedLoop?.loopStartSample ?? 0,
       loaded.detectedLoop?.loopEndSample ?? loaded.audioBuffer.length,
@@ -167,6 +179,8 @@ export function LoopStudio({ active = true }: { active?: boolean }) {
                   loopEndSec={end / track.sampleRate}
                   slices={waveformSlices}
                   activeSlice={activePad}
+                  lockLength={scopeOn && lockLength}
+                  onHoverFrame={scopeOn ? setHoverFrame : undefined}
                   onLoopChange={(a, b) =>
                     bounds.changeBounds(
                       Math.round(a * track.sampleRate),
@@ -186,24 +200,39 @@ export function LoopStudio({ active = true }: { active?: boolean }) {
                   end={end}
                 />
               ),
-              stageTools: padsOn && (
-                <SamplerPads
-                  slices={slices}
-                  sliceCount={sliceCount}
-                  onSliceCountChange={(c) => {
-                    setSliceCount(c);
-                    setSelectedPad(null);
-                    setActivePad(null);
-                  }}
-                  semitones={semitones}
-                  onSemitonesChange={changeSemitones}
-                  activePad={activePad}
-                  selectedPad={selectedPad}
-                  sampleRate={track.sampleRate}
-                  disabled={job.busy}
-                  onTriggerPad={triggerPad}
-                  onSetLoopToPad={setLoopToPad}
-                />
+              stageTools: (padsOn || scopeOn) && (
+                <>
+                  {padsOn && (
+                    <SamplerPads
+                      slices={slices}
+                      sliceCount={sliceCount}
+                      onSliceCountChange={(c) => {
+                        setSliceCount(c);
+                        setSelectedPad(null);
+                        setActivePad(null);
+                      }}
+                      semitones={semitones}
+                      onSemitonesChange={changeSemitones}
+                      activePad={activePad}
+                      selectedPad={selectedPad}
+                      sampleRate={track.sampleRate}
+                      disabled={job.busy}
+                      onTriggerPad={triggerPad}
+                      onSetLoopToPad={setLoopToPad}
+                    />
+                  )}
+                  {scopeOn && (
+                    <SignalScope
+                      buffer={track.audioBuffer}
+                      playback={playback}
+                      start={start}
+                      end={end}
+                      hoverFrame={hoverFrame}
+                      lockLength={lockLength}
+                      onToggleLockLength={() => setLockLength((v) => !v)}
+                    />
+                  )}
+                </>
               ),
               transport: (
                 <TransportBar

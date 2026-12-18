@@ -719,6 +719,63 @@ test("Sampler slice pads trigger slices, span loop bounds, and adjust pitch", as
   await expect(padsRegion.locator(".sampler-pitch-value")).toHaveText("0 st");
 });
 
+test("Instrument signal scope measures selection, reads cursor on hover, and locks loop length", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await openAudio(page);
+  const scope = page.getByRole("region", { name: "Signal scope" });
+  const stat = (name: string) => scope.locator(`dt:text-is("${name}") + dd`);
+  await expect(scope).toHaveCount(0);
+
+  await page.getByRole("button", { name: /^Theme:/ }).click();
+  await page.getByRole("radio", { name: /^Instrument/ }).check();
+  await page.keyboard.press("Escape");
+  await expect(scope).toBeVisible();
+
+  await expect(stat("Peak")).toHaveText("−6.0 dBFS");
+  await expect(stat("RMS")).toHaveText("−9.0 dBFS");
+  await expect(stat("Crest")).toHaveText("3.0 dB");
+  await expect(stat("DC offset")).toHaveText("0.000");
+  await expect(stat("Rate / BPM")).toHaveText("120.0 BPM (4/4)");
+  await expect(stat("Cursor")).toHaveText("Hover waveform");
+
+  // Hovering the waveform updates the cursor frame & sample readout.
+  const canvas = page.getByRole("img", { name: /Audio waveform/ });
+  const box = (await canvas.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
+  await expect(stat("Cursor")).not.toHaveText("Hover waveform");
+
+  // Locking loop length makes dragging IN shift OUT by the same amount.
+  for (const [name, value] of [
+    ["Loop start frame", 0],
+    ["Loop end frame", 48000],
+  ] as const) {
+    const input = page.getByRole("spinbutton", { name, exact: true });
+    await input.fill(String(value));
+    await input.press("Enter");
+  }
+  const lockButton = scope.getByRole("button", { name: "Lock loop length" });
+  await lockButton.click();
+  await expect(lockButton).toHaveAttribute("aria-pressed", "true");
+  await page.mouse.move(box.x + 2, box.y + 42);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.25, box.y + 42, { steps: 5 });
+  await page.mouse.up();
+  const startVal = Number(
+    await page
+      .getByRole("spinbutton", { name: "Loop start frame", exact: true })
+      .inputValue(),
+  );
+  const endVal = Number(
+    await page
+      .getByRole("spinbutton", { name: "Loop end frame", exact: true })
+      .inputValue(),
+  );
+  expect(startVal).toBeGreaterThan(10000);
+  expect(endVal - startVal).toBe(48000);
+});
+
 test("pre-redesign fixes: live loop edits, clearable numbers, rendered-format preview, page guards", async ({
   page,
 }) => {

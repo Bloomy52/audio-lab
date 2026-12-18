@@ -32,6 +32,12 @@ export const TOOLS = [
     description:
       "Trigger loop slices as pads (keys 1–8) and audition pitch shifts.",
   },
+  {
+    id: "signalScope",
+    name: "Signal scope",
+    description:
+      "Triggered oscilloscope, live spectrum, hover cursor readout, and Peak/RMS/DC metrics.",
+  },
 ] as const;
 
 export type ToolId = (typeof TOOLS)[number]["id"];

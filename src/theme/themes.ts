@@ -26,7 +26,7 @@ export const THEMES = [
     name: "Instrument",
     description: "Slate faceplate, steel waveform, signal yellow.",
     swatches: ["#1b2128", "#c9d3dd", "#f2c230"],
-    tools: ["frameRuler"] as readonly ToolId[],
+    tools: ["frameRuler", "signalScope"] as readonly ToolId[],
   },
   {
     id: "console",

@@ -22,6 +22,7 @@ export class AudioStudioPlayer {
   private meterSplit: ChannelSplitterNode | null = null;
   private analysers: AnalyserNode[] = [];
   private meterData: Float32Array<ArrayBuffer> | null = null;
+  private freqData: Float32Array<ArrayBuffer> | null = null;
   getContext() {
     if (!this.ctx) {
       this.ctx = new AudioContext();
@@ -223,6 +224,29 @@ export class AudioStudioPlayer {
       for (const v of data) peak = Math.max(peak, Math.abs(v));
       return peak;
     });
+  }
+  /** Live channel-1 time-domain window for oscilloscope drawing. */
+  getWaveformScope(): Float32Array {
+    const out = (this.meterData ??= new Float32Array(2048));
+    if (!this.playing || !this.analysers[0]) {
+      out.fill(0);
+      return out;
+    }
+    this.analysers[0].getFloatTimeDomainData(out);
+    return out;
+  }
+  /** Live channel-1 FFT magnitudes in dBFS, with context sample rate. */
+  getSpectrum(): { bins: Float32Array; sampleRate: number } {
+    const analyser = this.analysers[0];
+    const size = analyser?.frequencyBinCount ?? 1024;
+    const bins = (this.freqData ??= new Float32Array(size));
+    const sampleRate = this.ctx?.sampleRate ?? this.buffer?.sampleRate ?? 48000;
+    if (!this.playing || !analyser?.getFloatFrequencyData) {
+      bins.fill(-120);
+      return { bins, sampleRate };
+    }
+    analyser.getFloatFrequencyData(bins);
+    return { bins, sampleRate };
   }
   getIsPlaying() {
     return this.playing;

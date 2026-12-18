@@ -825,3 +825,72 @@ dialog pre {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* Signal scope tool, under the waveform. */
+.signal-scope {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.signal-scope-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.signal-scope-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+
+.signal-scope-views {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.signal-scope-views canvas {
+  display: block;
+  width: 100%;
+  height: 112px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+
+.signal-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.signal-stats div {
+  display: flex;
+  gap: 8px;
+}
+
+.signal-stats dt {
+  color: var(--color-muted);
+}
+
+.signal-stats dd {
+  margin: 0;
+  font-family: var(--font-num);
+}
+
+.signal-cursor dd {
+  min-width: 210px;
+}
+
+@media (max-width: 600px) {
+  .signal-scope-views {
+    grid-template-columns: 1fr;
+  }
+}

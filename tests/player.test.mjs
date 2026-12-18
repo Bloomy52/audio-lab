@@ -93,6 +93,7 @@ Context.prototype.createAnalyser = function () {
   const ctx = this;
   const analyser = {
     fftSize: 0,
+    frequencyBinCount: 1024,
     disconnected: false,
     connect() {},
     disconnect() {
@@ -101,6 +102,10 @@ Context.prototype.createAnalyser = function () {
     getFloatTimeDomainData(out) {
       out.fill(0);
       out[7] = ctx.levels?.[analyser.channel] ?? 0;
+    },
+    getFloatFrequencyData(out) {
+      out.fill(-60);
+      out[10] = ctx.spectrumPeak ?? -12;
     },
   };
   (ctx.analysers ??= []).push(analyser);
@@ -160,5 +165,23 @@ test("playSlice triggers a bounded non-looped segment", async () => {
   assert.deepEqual(ctx.nodes[0].startArgs, [0, 2, 1.5]);
   ctx.currentTime = 5;
   assert.equal(p.getCurrentTime(), 3.5);
+  p.dispose();
+});
+
+test("getWaveformScope and getSpectrum read channel 1 analyser while playing", async () => {
+  const p = new AudioStudioPlayer();
+  p.loadBuffer({ duration: 10, numberOfChannels: 2, sampleRate: 48000 });
+  p.enableMetering();
+  assert.equal(p.getWaveformScope()[7], 0);
+  assert.equal(p.getSpectrum().bins[10], -120);
+
+  await p.play();
+  const ctx = p.getContext();
+  ctx.levels = [0.75, 0.25];
+  ctx.spectrumPeak = -9;
+  assert.equal(p.getWaveformScope()[7], 0.75);
+  const spec = p.getSpectrum();
+  assert.equal(spec.bins[10], -9);
+  assert.equal(spec.sampleRate, 48000);
   p.dispose();
 });

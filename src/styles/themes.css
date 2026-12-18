@@ -314,7 +314,8 @@
 [data-theme="instrument"] .readout dd,
 [data-theme="instrument"] .meta,
 [data-theme="instrument"] .zoom span,
-[data-theme="instrument"] .queue-size {
+[data-theme="instrument"] .queue-size,
+[data-theme="instrument"] .signal-stats dd {
   font-variation-settings: "MONO" 1;
 }
 
