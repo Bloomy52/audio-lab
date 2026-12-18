@@ -8,6 +8,7 @@ export function BatchActions({ batch }: { batch: BatchQueue }) {
     <>
       <div className="actions">
         <button
+          className="primary"
           disabled={busy || !queue.some((it) => it.status !== "completed")}
           onClick={() => void batch.process()}
         >
@@ -23,12 +24,14 @@ export function BatchActions({ batch }: { batch: BatchQueue }) {
             : "Download completed as ZIP"}
         </button>
         <button
+          className="quiet"
           disabled={busy || zipBusy || !hasCompleted}
           onClick={batch.clearCompleted}
         >
           Clear completed
         </button>
         <button
+          className="quiet"
           disabled={busy || zipBusy || !queue.length}
           onClick={batch.clearQueue}
         >
@@ -36,7 +39,7 @@ export function BatchActions({ batch }: { batch: BatchQueue }) {
         </button>
       </div>
       {hasCompleted && (
-        <p>
+        <p className="hint">
           To reconvert completed items with new settings, download them first,
           then remove/re-add their source files.
         </p>

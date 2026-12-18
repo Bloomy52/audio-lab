@@ -12,25 +12,29 @@ export function TrackInfo({
   disabled: boolean;
   onSelectStream: (stream: number) => void;
 }) {
+  const { detectedLoop } = track;
   return (
-    <div className="panel">
-      <h3 className="filename">{track.name}</h3>
-      <p>
-        {track.sampleRate.toLocaleString()} Hz ·{" "}
-        {track.channels === 1 ? "Mono" : `${track.channels} channels`} ·{" "}
-        {track.audioBuffer.length.toLocaleString()} frames ·{" "}
-        {track.duration.toFixed(6)} s
-      </p>
-      {track.detectedLoop && (
-        <p className="success">
-          Imported {track.detectedLoop.source}: frames{" "}
-          {track.detectedLoop.loopStartSample}–
-          {track.detectedLoop.loopEndSample} (exclusive end).
-        </p>
-      )}
-      <Warnings items={track.info.warnings} />
+    <div className="track-info">
+      <div className="track-title">
+        <h3 className="filename">{track.name}</h3>
+        <ul className="meta">
+          <li>{track.sampleRate.toLocaleString()} Hz</li>
+          <li>
+            {track.channels === 1 ? "Mono" : `${track.channels} channels`}
+          </li>
+          <li>{track.audioBuffer.length.toLocaleString()} frames</li>
+          <li>{track.duration.toFixed(3)} s</li>
+          {detectedLoop && (
+            <li className="success">
+              Imported {detectedLoop.source} loop: frames{" "}
+              {detectedLoop.loopStartSample.toLocaleString()}–
+              {detectedLoop.loopEndSample.toLocaleString()}
+            </li>
+          )}
+        </ul>
+      </div>
       {track.info.streams.length > 1 && (
-        <label>
+        <label className="inline-field">
           Audio track
           <select
             disabled={disabled}
@@ -45,6 +49,7 @@ export function TrackInfo({
           </select>
         </label>
       )}
+      <Warnings items={track.info.warnings} />
     </div>
   );
 }

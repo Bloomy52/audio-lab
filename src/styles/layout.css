@@ -1,87 +1,247 @@
-/* Page structure: where things sit and how they space. Pairs with components/layout/. */
+/*
+ * Page structure: where things sit and how they space. Pairs with
+ * components/layout/. Narrow screens get one scrolling column; wide screens
+ * get a full-window app (see the media query at the end).
+ */
 
 .app {
-  min-height: 100vh;
-  background: radial-gradient(
-    ellipse at top,
-    var(--color-bg-glow) 0,
-    var(--color-bg) 60%
-  );
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
 }
 
+/* Header */
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 1rem;
-  padding: 1.25rem max(1rem, calc((100vw - 1160px) / 2));
-  border-bottom: 1px solid var(--color-header-border);
-  background: var(--color-header-bg);
+  gap: 8px 20px;
+  padding: 10px 16px;
+  background: var(--color-chrome);
+  border-bottom: 1px solid var(--color-line);
 }
 
-.header h1 {
-  font-size: 1.2rem;
-  font-weight: 800;
-  letter-spacing: 0.15em;
-  color: var(--color-brand);
-}
-
-.header p {
-  font-size: 0.8rem;
-  color: var(--color-subtitle-text);
-}
-
-nav,
-.actions,
-.row {
+.brand {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0.7rem;
+  gap: 8px;
+  color: var(--color-accent);
+}
+
+.brand h1 {
+  color: var(--color-text);
+}
+
+.workspaces {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: var(--color-well);
+}
+
+.workspaces button {
+  min-height: 30px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-muted);
+}
+
+.workspaces button[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--color-raised);
+  color: var(--color-text);
+}
+
+.header-help {
+  margin-left: auto;
 }
 
 main {
-  max-width: 1160px;
-  padding: 2rem 1rem;
-  margin: auto;
-}
-
-.workspace {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
+  min-height: 0;
 }
 
-.settings {
-  display: grid;
-  grid-template-columns: minmax(130px, 1fr) minmax(160px, 2fr);
-  gap: 0.9rem 1.2rem;
+.workspace-slot {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Workspaces: one column by default. */
+.workspace {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  padding: 16px;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.stage-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.inspector {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.inspector-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 16px;
+}
+
+.dock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--color-line);
+  background: var(--color-dock);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(100%, 640px);
+  margin: auto;
+  padding: 24px 0;
+}
+
+.batch-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Shared row and grid helpers. */
+.actions {
+  display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.settings .check,
-.settings p {
-  grid-column: 1/-1;
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
 }
 
 .control-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
 }
 
-footer {
-  padding: 1.5rem;
-  border-top: 1px solid var(--color-footer-border);
-  color: var(--color-muted-text);
-  text-align: center;
-  font-size: 0.8rem;
+/* Footer status bar. */
+.statusbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  padding: 6px 16px;
+  border-top: 1px solid var(--color-line);
+  background: var(--color-chrome);
+  color: var(--color-muted);
+  font-size: 11.5px;
 }
 
 .footer-links {
   display: flex;
-  justify-content: center;
-  gap: 1.25rem;
-  margin-top: 0.75rem;
+  gap: 14px;
+  margin-left: auto;
+}
+
+/* Full-window app on screens with room for it. */
+@media (min-width: 960px) and (min-height: 600px) {
+  .app {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .header {
+    flex-wrap: nowrap;
+    height: 56px;
+    padding-block: 0;
+  }
+
+  .workspace.has-editor,
+  .workspace.batch {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 344px;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0;
+    padding: 0;
+  }
+
+  .stage {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 0;
+    padding: 14px 16px 10px;
+  }
+
+  .transport-area {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .inspector {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    min-height: 0;
+    border-width: 0 0 0 1px;
+    border-radius: 0;
+  }
+
+  /* The settings keep at least 220px; past that, a tall result scrolls
+     inside the dock instead of squeezing them. */
+  .inspector-body {
+    flex: 1 1 0;
+    min-height: 220px;
+    overflow-y: auto;
+  }
+
+  .dock {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    border-radius: 0;
+  }
+
+  .batch-main {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    min-height: 0;
+    padding: 16px;
+  }
+
+  .workspace.is-empty {
+    padding: 32px 16px;
+  }
 }

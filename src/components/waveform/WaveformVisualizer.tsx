@@ -90,7 +90,6 @@ export function WaveformVisualizer({
       width,
       height,
       dpr,
-      zoom,
       origin,
       visible,
       currentTimeSec,
@@ -112,8 +111,8 @@ export function WaveformVisualizer({
       <canvas
         ref={canvas}
         role="img"
-        aria-label={`Audio waveform for all ${buffer?.numberOfChannels ?? 0} channels. Loop ${loopStartSec.toFixed(6)} to ${loopEndSec.toFixed(6)} seconds. Edit exact bounds using the frame inputs below.`}
-        style={{ width: "100%", height: 280, touchAction: "none" }}
+        aria-label={`Audio waveform for all ${buffer?.numberOfChannels ?? 0} channels. Loop ${loopStartSec.toFixed(6)} to ${loopEndSec.toFixed(6)} seconds. Edit exact bounds using the loop start and end frame inputs.`}
+        style={{ touchAction: "none" }}
         onPointerDown={(e) => {
           if (!buffer || e.button !== 0) return;
           const rect = e.currentTarget.getBoundingClientRect();
@@ -171,17 +170,19 @@ export function WaveformVisualizer({
           drag.current = null;
         }}
       />
-      <p>
-        Drag IN/OUT handles with a mouse or touch · click to seek · Shift-drag
-        to move the region · exact frame inputs below
-      </p>
-      <ZoomControls
-        zoom={zoom}
-        maxZoom={Math.max(32, ((buffer?.length ?? 1) / viewport.width) * 8)}
-        pan={pan}
-        onZoomChange={setZoom}
-        onPanChange={setPan}
-      />
+      <div className="wave-tools">
+        <ZoomControls
+          zoom={zoom}
+          maxZoom={Math.max(32, ((buffer?.length ?? 1) / viewport.width) * 8)}
+          pan={pan}
+          onZoomChange={setZoom}
+          onPanChange={setPan}
+        />
+        <p className="hint">
+          Drag the IN and OUT handles to set the loop. Click to seek; Shift-drag
+          moves the whole loop.
+        </p>
+      </div>
     </div>
   );
 }

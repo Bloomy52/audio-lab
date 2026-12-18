@@ -10,11 +10,20 @@ export function Header({
   return (
     <>
       <header className="header">
-        <div>
-          <h1>AUDIO LAB</h1>
-          <p>Local audio conversion & loop editing</p>
+        <div className="brand">
+          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+            <path
+              d="M4 11a7 7 0 1 0 2.05-4.95M3 3.5v4h4"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <h1>Audio Lab</h1>
         </div>
-        <nav aria-label="Workspaces">
+        <nav className="workspaces" aria-label="Workspaces">
           <button
             aria-pressed={activeTab === "studio"}
             onClick={() => onTabChange("studio")}
@@ -28,7 +37,10 @@ export function Header({
             Batch converter
           </button>
         </nav>
-        <button onClick={() => dialog.current?.showModal()}>
+        <button
+          className="quiet header-help"
+          onClick={() => dialog.current?.showModal()}
+        >
           Help & shortcuts
         </button>
       </header>

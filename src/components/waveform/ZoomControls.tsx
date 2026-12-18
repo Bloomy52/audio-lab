@@ -13,7 +13,7 @@ export function ZoomControls({
 }) {
   return (
     <>
-      <div className="actions">
+      <div className="zoom">
         <button
           onClick={() => onZoomChange(Math.max(1, zoom / 2))}
           aria-label="Zoom out waveform"
@@ -28,6 +28,7 @@ export function ZoomControls({
           +
         </button>
         <button
+          className="quiet"
           onClick={() => {
             onZoomChange(1);
             onPanChange(0);
@@ -37,7 +38,7 @@ export function ZoomControls({
         </button>
       </div>
       {zoom > 1 && (
-        <label>
+        <label className="pan">
           Pan waveform
           <input
             type="range"
