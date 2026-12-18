@@ -4,6 +4,8 @@ import { InspectorTabs } from "./InspectorTabs";
 export interface StudioEditorSlots {
   trackInfo: ReactNode;
   waveform: ReactNode;
+  /** Optional loop preview, shown under the waveform. */
+  loopPreview?: ReactNode;
   transport: ReactNode;
   loopBounds: ReactNode;
   exportContent: ReactNode;
@@ -47,6 +49,7 @@ export function StudioLayout({
               <div className="stage-source">{source}</div>
             </div>
             {editor.waveform}
+            {editor.loopPreview}
           </div>
           <div className="transport-area">{editor.transport}</div>
           <div className="inspector">

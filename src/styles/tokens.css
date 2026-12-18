@@ -61,6 +61,11 @@
   --color-loop-ink: #04201c;
   --color-playhead: #fb7185;
 
+  /* Loop preview. */
+  --color-join: #fbbf24;
+  --color-join-ink: #2a1d00;
+  --color-pass-alt: #0b1424;
+
   /* Level meter. */
   --color-meter-low: #2dd4bf;
   --color-meter-mid: #f4d299;

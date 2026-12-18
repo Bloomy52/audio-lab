@@ -15,6 +15,12 @@ export const TOOLS = [
     description:
       "Live peak level of each channel while audio plays, before monitor volume.",
   },
+  {
+    id: "loopPreview",
+    name: "Loop preview",
+    description:
+      "The loop played three times in a row, with the join magnified to spot clicks.",
+  },
 ] as const;
 
 export type ToolId = (typeof TOOLS)[number]["id"];
