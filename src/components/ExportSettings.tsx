@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { NumberField } from "./common/NumberField";
 import type {
   AudioExportOptions,
   AudioFormat,
@@ -81,9 +82,8 @@ export function ExportSettings({
               ? "Maximum size (decimal MB)"
               : "Bitrate (kbps)"}
           </label>
-          <input
+          <NumberField
             id={`${id}-amount`}
-            type="number"
             min={o.compressionMode === "target_size" ? 0.1 : 16}
             max={o.compressionMode === "target_size" ? 250 : 320}
             step={o.compressionMode === "target_size" ? 0.1 : 1}
@@ -92,11 +92,11 @@ export function ExportSettings({
                 ? o.targetSizeMb
                 : o.bitrateKbps
             }
-            onChange={(e) =>
+            onChange={(n) =>
               update(
                 o.compressionMode === "target_size"
-                  ? { targetSizeMb: Number(e.target.value) }
-                  : { bitrateKbps: Number(e.target.value) },
+                  ? { targetSizeMb: n }
+                  : { bitrateKbps: n },
               )
             }
           />
@@ -112,28 +112,24 @@ export function ExportSettings({
                 : "0 smallest, 10 best"}
               )
             </label>
-            <input
+            <NumberField
               id={`${id}-quality`}
-              type="number"
               min={0}
               max={o.format === "mp3" ? 9 : 10}
               value={o.vbrQuality ?? 2}
-              onChange={(e) => update({ vbrQuality: Number(e.target.value) })}
+              onChange={(n) => update({ vbrQuality: n })}
             />
           </>
         )}
       {o.compressionMode === "flac_level" && (
         <>
           <label htmlFor={`${id}-flac`}>FLAC level (0 fast – 8 smallest)</label>
-          <input
+          <NumberField
             id={`${id}-flac`}
-            type="number"
             min={0}
             max={8}
             value={o.flacCompressionLevel ?? 5}
-            onChange={(e) =>
-              update({ flacCompressionLevel: Number(e.target.value) })
-            }
+            onChange={(n) => update({ flacCompressionLevel: n })}
           />
         </>
       )}

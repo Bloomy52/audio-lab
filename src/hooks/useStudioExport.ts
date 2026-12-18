@@ -26,6 +26,8 @@ export interface ExportResult {
   warnings: string[];
   sampleRate: number;
   channels: number;
+  /** Whether a browser can play the rendered file (raw PCM has no header). */
+  playable: boolean;
 }
 
 /** Export settings, the rendered result, and the audition/export jobs. */
@@ -163,6 +165,7 @@ export function useStudioExport(
         warnings: out.warnings,
         sampleRate: out.info.sampleRate,
         channels: out.info.channels,
+        playable: options.format !== "raw_pcm",
       });
       job.setStatus(
         "Export complete. You can audition/download the rendered result below.",
