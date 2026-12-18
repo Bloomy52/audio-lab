@@ -19,7 +19,7 @@ SUMMARY
     lie 3.3.0 (bundled in jszip) ............ MIT
     immediate 3.0.6 (bundled in jszip) ...... MIT
     setimmediate 1.0.5 (bundled in jszip) ... MIT
-    tailwindcss 4.3.3 (generated CSS) ....... MIT
+    tailwindcss 4.3.3 (Preflight reset) ..... MIT
 
   Theme fonts (dist/assets/*.woff2)
     IBM Plex Sans 5.3.1 ..................... OFL-1.1
@@ -315,7 +315,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ===============================================================================
 Tailwind CSS
-Version 4.3.3 (generated stylesheet) | MIT | https://github.com/tailwindlabs/tailwindcss
+Version 4.3.3 (Preflight reset, copied into src/styles/reset.css) | MIT | https://github.com/tailwindlabs/tailwindcss
 -------------------------------------------------------------------------------
 
 MIT License

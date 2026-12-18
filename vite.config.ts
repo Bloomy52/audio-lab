@@ -1,4 +1,3 @@
-import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -40,7 +39,7 @@ const lockfile = (): Plugin => {
 };
 export default defineConfig({
   base: "./",
-  plugins: [react(), tailwindcss(), lockfile()],
+  plugins: [react(), lockfile()],
   optimizeDeps: { exclude: ["@ffmpeg/ffmpeg"] },
   // A fixed port of its own, so an open tab from another Vite project on the
   // default 5173 can't request its modules from this server. strictPort fails
