@@ -605,3 +605,8 @@ dialog pre {
 .tool-options > button {
   align-self: flex-start;
 }
+
+.level-meter {
+  flex: none;
+  margin-left: 8px;
+}

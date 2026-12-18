@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { StudioPlayback } from "../../hooks/useStudioPlayer";
 import { formatClock, formatSeconds } from "../../utils/formatTime";
 
@@ -40,10 +41,13 @@ export function TransportBar({
   loop,
   onRewind,
   onJumpToLoopStart,
+  meter,
 }: {
   playback: StudioPlayback;
   /** Loop bounds in frames, for the readouts. */
   loop: { start: number; end: number; sampleRate: number };
+  /** Optional level meter, shown after the volume control. */
+  meter?: ReactNode;
   onRewind: () => void;
   onJumpToLoopStart: () => void;
 }) {
@@ -94,6 +98,7 @@ export function TransportBar({
           onChange={(e) => playback.changeVolume(Number(e.target.value))}
         />
       </label>
+      {meter}
       <dl className="readouts">
         <div className="readout">
           <dt>{prepared ? "Prepared loop" : "Source"}</dt>
