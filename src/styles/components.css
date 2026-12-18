@@ -682,7 +682,7 @@ dialog pre {
 }
 
 .queue-screen .queue-head {
-  background: transparent;
+  background: var(--color-wave-bg);
   border-color: var(--color-wave-grid);
   color: var(--color-wave-label);
   font-size: 10.5px;
