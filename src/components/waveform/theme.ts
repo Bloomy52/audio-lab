@@ -17,6 +17,10 @@ export interface WaveformTheme {
   loopInk: string;
   playhead: string;
   font: string;
+  /** Filled envelope, or separated bars. */
+  style: "fill" | "bars";
+  /** How the In and Out handles are marked. */
+  handle: "tab" | "flag" | "caliper";
 }
 
 export function readWaveformTheme(el: Element): WaveformTheme {
@@ -35,5 +39,10 @@ export function readWaveformTheme(el: Element): WaveformTheme {
     loopInk: token("--color-loop-ink"),
     playhead: token("--color-playhead"),
     font: token("--font-ui"),
+    style: token("--wave-style") === "bars" ? "bars" : "fill",
+    handle:
+      (["flag", "caliper"] as const).find(
+        (h) => h === token("--wave-handle"),
+      ) ?? "tab",
   };
 }

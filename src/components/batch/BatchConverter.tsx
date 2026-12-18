@@ -1,4 +1,5 @@
 import { useBatchQueue } from "../../hooks/useBatchQueue";
+import { useToolEnabled } from "../../hooks/useTools";
 import { FileDropzone } from "../common/FileDropzone";
 import { ExportSettings } from "../ExportSettings";
 import { BatchLayout } from "../layout/BatchLayout";
@@ -8,6 +9,7 @@ import { QueueItem } from "./QueueItem";
 /** Wires the batch queue to its parts. Placement is BatchLayout. */
 export function BatchConverter() {
   const batch = useBatchQueue();
+  const screen = useToolEnabled("screenQueue") ? " queue-screen" : "";
   const completed = batch.queue.filter((it) => it.status === "completed");
   return (
     <BatchLayout
@@ -38,7 +40,7 @@ export function BatchConverter() {
       }
       queue={
         batch.queue.length ? (
-          <div className="queue">
+          <div className={`queue${screen}`}>
             <div className="queue-head" aria-hidden="true">
               <span>File</span>
               <span>Size</span>
@@ -53,7 +55,7 @@ export function BatchConverter() {
             </ul>
           </div>
         ) : (
-          <div className="queue queue-empty">
+          <div className={`queue queue-empty${screen}`}>
             <p>
               No files yet. Files stay in this browser; a batch uses the output
               settings on the right, and adding files is paused while it runs.

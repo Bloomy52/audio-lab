@@ -21,6 +21,11 @@ export const TOOLS = [
     description:
       "The loop played three times in a row, with the join magnified to spot clicks.",
   },
+  {
+    id: "screenQueue",
+    name: "Queue on screen",
+    description: "Shows the batch queue on a backlit display panel.",
+  },
 ] as const;
 
 export type ToolId = (typeof TOOLS)[number]["id"];

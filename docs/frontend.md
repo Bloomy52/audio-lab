@@ -103,3 +103,10 @@ with `useToolEnabled(id)`.
   click. It shows the loop as marked, without the export crossfade.
   Measurements are in `components/studio/loopJoin.ts`; both views share the
   waveform's envelope cache (`bufferEnvelopes`).
+- **Queue on screen** (on by default in Sampler): the batch queue drawn on
+  the theme's waveform display colours (adds `.queue-screen`).
+
+Themes also choose how the waveform is drawn, with two CSS properties read
+at draw time: `--wave-style` (`fill` or `bars`; Sampler uses bars) and
+`--wave-handle` (`tab`, `flag` for Sampler, `caliper` for Instrument). The
+canvas has `data-handles` with the active handle style.

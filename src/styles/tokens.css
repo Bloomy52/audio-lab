@@ -66,6 +66,10 @@
   --color-join-ink: #2a1d00;
   --color-pass-alt: #0b1424;
 
+  /* Waveform drawing: "fill" or "bars"; handles "tab", "flag" or "caliper". */
+  --wave-style: fill;
+  --wave-handle: tab;
+
   /* Level meter. */
   --color-meter-low: #2dd4bf;
   --color-meter-mid: #f4d299;
