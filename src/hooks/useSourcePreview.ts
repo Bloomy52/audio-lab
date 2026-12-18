@@ -26,6 +26,20 @@ export function useSourcePreview(
     return true;
   }
   useEffect(() => {
+    const p = player.current;
+    if (!track || !p) return;
+    // While the source is loaded, new bounds apply in place so playback
+    // carries on from where it is; only a different buffer (a new track, or
+    // switching back from an audition) needs a full reload.
+    if (p.holds(track.audioBuffer) && end > start) {
+      try {
+        p.setLoopPoints(start / track.sampleRate, end / track.sampleRate);
+        setPrepared(false);
+        return;
+      } catch {
+        // Fall through to a reload for bounds the player rejects.
+      }
+    }
     load();
     // Crossfade and repeats invalidate any prepared audition.
   }, [track, start, end, crossfade, repeats]);

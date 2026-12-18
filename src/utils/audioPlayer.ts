@@ -41,6 +41,10 @@ export class AudioStudioPlayer {
     this.loopStart = start;
     this.loopEnd = end;
   }
+  /** True when `buffer` is the one loaded for playback. */
+  holds(buffer: AudioBuffer) {
+    return this.buffer === buffer;
+  }
   setLoopPoints(start: number, end: number) {
     if (
       !this.buffer ||
