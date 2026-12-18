@@ -1,3 +1,9 @@
+import {
+  effectiveMonitorGain,
+  phaseCorrelation,
+  type MonitorMode,
+} from "../components/studio/monitorRouting.ts";
+
 export class AudioStudioPlayer {
   private ctx: AudioContext | null = null;
   private source: AudioBufferSourceNode | null = null;
@@ -10,6 +16,9 @@ export class AudioStudioPlayer {
   private loopStart = 0;
   private loopEnd = 0;
   private volume = 1;
+  private dim = false;
+  private muted = false;
+  private monitorMode: MonitorMode = "stereo";
   private playbackRate = 1;
   private sliceEndTime: number | null = null;
   private epoch = 0;
@@ -23,11 +32,20 @@ export class AudioStudioPlayer {
   private analysers: AnalyserNode[] = [];
   private meterData: Float32Array<ArrayBuffer> | null = null;
   private freqData: Float32Array<ArrayBuffer> | null = null;
+  private corrLeft: Float32Array<ArrayBuffer> | null = null;
+  private corrRight: Float32Array<ArrayBuffer> | null = null;
+  private matrixSplit: ChannelSplitterNode | null = null;
+  private matrixMerge: ChannelMergerNode | null = null;
+  private matrixGains: [GainNode, GainNode, GainNode, GainNode] | null = null;
   getContext() {
     if (!this.ctx) {
       this.ctx = new AudioContext();
       this.gain = this.ctx.createGain();
-      this.gain.gain.value = this.volume;
+      this.gain.gain.value = effectiveMonitorGain(
+        this.volume,
+        this.dim,
+        this.muted,
+      );
       this.gain.connect(this.ctx.destination);
     }
     return this.ctx;
@@ -73,8 +91,89 @@ export class AudioStudioPlayer {
   }
   setVolume(vol: number) {
     this.volume = Math.max(0, Math.min(1, vol));
-    if (this.gain && this.ctx)
-      this.gain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.01);
+    this.applyMonitorGain();
+  }
+  setDim(enabled: boolean) {
+    if (this.dim === enabled) return;
+    this.dim = enabled;
+    this.applyMonitorGain();
+  }
+  setMuted(enabled: boolean) {
+    if (this.muted === enabled) return;
+    this.muted = enabled;
+    this.applyMonitorGain();
+  }
+  setMonitorMode(mode: MonitorMode) {
+    if (this.monitorMode === mode) return;
+    this.monitorMode = mode;
+    this.applyMatrixGains();
+    if (this.source) {
+      this.source.disconnect();
+      this.connectSource(this.source);
+    }
+  }
+  private applyMonitorGain() {
+    if (!this.gain || !this.ctx) return;
+    this.gain.gain.setTargetAtTime(
+      effectiveMonitorGain(this.volume, this.dim, this.muted),
+      this.ctx.currentTime,
+      0.01,
+    );
+  }
+  private ensureMatrix() {
+    if (this.matrixSplit) return true;
+    const ctx = this.ctx;
+    if (
+      !ctx ||
+      !this.gain ||
+      typeof ctx.createChannelSplitter !== "function" ||
+      typeof ctx.createChannelMerger !== "function"
+    )
+      return false;
+    const split = ctx.createChannelSplitter(2);
+    const merge = ctx.createChannelMerger(2);
+    const ll = ctx.createGain();
+    const lr = ctx.createGain();
+    const rl = ctx.createGain();
+    const rr = ctx.createGain();
+    split.connect(ll, 0);
+    split.connect(lr, 0);
+    split.connect(rl, 1);
+    split.connect(rr, 1);
+    ll.connect(merge, 0, 0);
+    rl.connect(merge, 0, 0);
+    lr.connect(merge, 0, 1);
+    rr.connect(merge, 0, 1);
+    merge.connect(this.gain);
+    this.matrixSplit = split;
+    this.matrixMerge = merge;
+    this.matrixGains = [ll, lr, rl, rr];
+    this.applyMatrixGains();
+    return true;
+  }
+  private applyMatrixGains() {
+    if (!this.matrixGains) return;
+    const [ll, lr, rl, rr] = this.matrixGains;
+    const weights: Record<MonitorMode, [number, number, number, number]> = {
+      stereo: [1, 0, 0, 1],
+      mono: [0.5, 0.5, 0.5, 0.5],
+      left: [1, 1, 0, 0],
+      right: [0, 0, 1, 1],
+    };
+    const [wLL, wLR, wRL, wRR] = weights[this.monitorMode];
+    ll.gain.value = wLL;
+    lr.gain.value = wLR;
+    rl.gain.value = wRL;
+    rr.gain.value = wRR;
+  }
+  private connectSource(s: AudioBufferSourceNode) {
+    const stereo = (this.buffer?.numberOfChannels ?? 1) > 1;
+    if (stereo && this.monitorMode !== "stereo" && this.ensureMatrix()) {
+      s.connect(this.matrixSplit!);
+    } else {
+      s.connect(this.gain!);
+    }
+    if (this.meterSplit) s.connect(this.meterSplit);
   }
   setPlaybackRate(rate: number) {
     const next = Math.max(0.25, Math.min(4, Number.isFinite(rate) ? rate : 1));
@@ -128,8 +227,7 @@ export class AudioStudioPlayer {
       s.loopEnd = this.loopEnd;
     }
     if (s.playbackRate) s.playbackRate.value = this.playbackRate;
-    s.connect(this.gain!);
-    if (this.meterSplit) s.connect(this.meterSplit);
+    this.connectSource(s);
     s.onended = () => {
       if (this.source === s) {
         this.stop();
@@ -248,6 +346,20 @@ export class AudioStudioPlayer {
     analyser.getFloatFrequencyData(bins);
     return { bins, sampleRate };
   }
+  /** Live stereo phase correlation in `[-1, +1]`, or `null` when mono/silent. */
+  getCorrelation(): number | null {
+    if (
+      !this.playing ||
+      (this.buffer?.numberOfChannels ?? 1) < 2 ||
+      this.analysers.length < 2
+    )
+      return null;
+    const left = (this.corrLeft ??= new Float32Array(2048));
+    const right = (this.corrRight ??= new Float32Array(2048));
+    this.analysers[0].getFloatTimeDomainData(left);
+    this.analysers[1].getFloatTimeDomainData(right);
+    return phaseCorrelation(left, right);
+  }
   getIsPlaying() {
     return this.playing;
   }
@@ -285,6 +397,12 @@ export class AudioStudioPlayer {
     this.timeCallback = null;
     this.stateCallback = null;
     this.disableMetering();
+    this.matrixGains?.forEach((g) => g.disconnect());
+    this.matrixSplit?.disconnect();
+    this.matrixMerge?.disconnect();
+    this.matrixGains = null;
+    this.matrixSplit = null;
+    this.matrixMerge = null;
     this.gain?.disconnect();
     void this.ctx?.close();
     this.ctx = null;

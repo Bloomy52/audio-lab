@@ -14,6 +14,7 @@ import { ExportSettings } from "../ExportSettings";
 import { StudioLayout } from "../layout/StudioLayout";
 import { WaveformVisualizer } from "../waveform/WaveformVisualizer";
 import { CompressorPanel } from "./CompressorPanel";
+import { ConsoleMonitor } from "./ConsoleMonitor";
 import { ExportContentPanel } from "./ExportContentPanel";
 import { ExportResultPanel } from "./ExportResultPanel";
 import { JobStatus } from "./JobStatus";
@@ -47,12 +48,21 @@ export function LoopStudio({ active = true }: { active?: boolean }) {
   const previewOn = useToolEnabled("loopPreview");
   const padsOn = useToolEnabled("slicePads");
   const scopeOn = useToolEnabled("signalScope");
+  const consoleOn = useToolEnabled("consoleMonitor");
   const [sliceCount, setSliceCount] = useState<SliceCount>(8);
   const [semitones, setSemitones] = useState(0);
   const [selectedPad, setSelectedPad] = useState<number | null>(null);
   const [activePad, setActivePad] = useState<number | null>(null);
   const [hoverFrame, setHoverFrame] = useState<number | null>(null);
   const [lockLength, setLockLength] = useState(false);
+
+  useEffect(() => {
+    if (!consoleOn) {
+      playback.changeDim(false);
+      playback.changeMuted(false);
+      playback.changeMonitorMode("stereo");
+    }
+  }, [consoleOn]);
 
   useEffect(() => {
     if (!scopeOn) {
@@ -248,6 +258,13 @@ export function LoopStudio({ active = true }: { active?: boolean }) {
                   }
                   onRewind={() => seekSource(0)}
                   onJumpToLoopStart={() => seekSource(start / track.sampleRate)}
+                />
+              ),
+              consoleMonitor: consoleOn && (
+                <ConsoleMonitor
+                  key={track.id}
+                  playback={playback}
+                  channels={track.channels}
                 />
               ),
               loopBounds: (

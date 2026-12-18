@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { MonitorMode } from "../components/studio/monitorRouting";
 import { AudioStudioPlayer } from "../utils/audioPlayer";
 
 /** Owns the audio player and mirrors its state into React. */
@@ -10,6 +11,9 @@ export function useStudioPlayer(
   const [looping, setLooping] = useState(true);
   const [time, setTime] = useState(0);
   const [volume, setVolume] = useState(1);
+  const [dim, setDimState] = useState(false);
+  const [muted, setMutedState] = useState(false);
+  const [monitorMode, setMonitorModeState] = useState<MonitorMode>("stereo");
   const [playbackRate, setPlaybackRateState] = useState(1);
   /** True while the player holds a rendered audition instead of the source. */
   const [prepared, setPrepared] = useState(false);
@@ -34,6 +38,18 @@ export function useStudioPlayer(
     setVolume(v);
     player.current?.setVolume(v);
   }
+  function changeDim(enabled: boolean) {
+    setDimState(enabled);
+    player.current?.setDim(enabled);
+  }
+  function changeMuted(enabled: boolean) {
+    setMutedState(enabled);
+    player.current?.setMuted(enabled);
+  }
+  function changeMonitorMode(mode: MonitorMode) {
+    setMonitorModeState(mode);
+    player.current?.setMonitorMode(mode);
+  }
   function changePlaybackRate(rate: number) {
     setPlaybackRateState(rate);
     player.current?.setPlaybackRate(rate);
@@ -51,6 +67,12 @@ export function useStudioPlayer(
     time,
     volume,
     changeVolume,
+    dim,
+    changeDim,
+    muted,
+    changeMuted,
+    monitorMode,
+    changeMonitorMode,
     playbackRate,
     changePlaybackRate,
     playSlice,

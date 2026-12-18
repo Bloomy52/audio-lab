@@ -412,7 +412,8 @@
 [data-theme="console"] label,
 [data-theme="console"] .readout dt,
 [data-theme="console"] .queue-head,
-[data-theme="console"] .badge {
+[data-theme="console"] .badge,
+[data-theme="console"] .console-stat-label {
   font-stretch: 85%;
 }
 
@@ -465,6 +466,19 @@
   background: #e8e2d0;
   color: #18201d;
   font-weight: 600;
+}
+
+[data-theme="console"] .console-monitor-label {
+  padding: 2px 8px;
+  border-radius: 2px;
+  background: #e8e2d0;
+  color: #18201d;
+  font-stretch: 75%;
+  font-weight: 700;
+}
+
+[data-theme="console"] .clip-latch[data-clipped="true"] {
+  box-shadow: 0 0 8px rgb(229 72 77 / 0.55);
 }
 
 /* ------------------------------------------------------------------- Loop */

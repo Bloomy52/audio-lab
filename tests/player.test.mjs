@@ -12,7 +12,12 @@ class Context {
   async resume() {}
   createGain() {
     return {
-      gain: { value: 1, setTargetAtTime() {} },
+      gain: {
+        value: 1,
+        setTargetAtTime(v) {
+          this.value = v;
+        },
+      },
       connect() {},
       disconnect() {},
     };
@@ -88,6 +93,9 @@ Context.prototype.createChannelSplitter = function () {
     },
     disconnect() {},
   };
+};
+Context.prototype.createChannelMerger = function () {
+  return { connect() {}, disconnect() {} };
 };
 Context.prototype.createAnalyser = function () {
   const ctx = this;
@@ -183,5 +191,43 @@ test("getWaveformScope and getSpectrum read channel 1 analyser while playing", a
   const spec = p.getSpectrum();
   assert.equal(spec.bins[10], -9);
   assert.equal(spec.sampleRate, 48000);
+  p.dispose();
+});
+
+test("monitor dim, mute, mode routing, and stereo phase correlation", async () => {
+  const p = new AudioStudioPlayer();
+  p.loadBuffer({ duration: 10, numberOfChannels: 2, sampleRate: 48000 });
+  p.enableMetering();
+  await p.play();
+  const ctx = p.getContext();
+  ctx.levels = [0.5, 0.5];
+  assert.ok(Math.abs(p.getCorrelation() - 1) < 1e-6);
+
+  ctx.levels = [0.5, -0.5];
+  assert.ok(Math.abs(p.getCorrelation() - -1) < 1e-6);
+
+  p.setDim(true);
+  assert.ok(p.gain.gain.value < 0.2 && p.gain.gain.value > 0.17);
+  p.setMuted(true);
+  assert.equal(p.gain.gain.value, 0);
+  p.setMuted(false);
+  p.setDim(false);
+  assert.equal(p.gain.gain.value, 1);
+
+  p.setMonitorMode("mono");
+  assert.deepEqual(
+    p.matrixGains.map((g) => g.gain.value),
+    [0.5, 0.5, 0.5, 0.5],
+  );
+  p.setMonitorMode("left");
+  assert.deepEqual(
+    p.matrixGains.map((g) => g.gain.value),
+    [1, 1, 0, 0],
+  );
+  p.setMonitorMode("right");
+  assert.deepEqual(
+    p.matrixGains.map((g) => g.gain.value),
+    [0, 0, 1, 1],
+  );
   p.dispose();
 });

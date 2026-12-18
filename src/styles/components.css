@@ -894,3 +894,97 @@ dialog pre {
     grid-template-columns: 1fr;
   }
 }
+
+/* Console monitor strip, under the transport bar. */
+.transport-area {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.console-monitor {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-chrome);
+}
+
+.console-monitor-label {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+}
+
+.console-routing {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.console-routing button {
+  min-height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.console-meters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-left: auto;
+}
+
+.console-stat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.console-stat-label {
+  color: var(--color-muted);
+}
+
+.console-peak-value,
+.corr-value {
+  min-width: 54px;
+  font-family: var(--font-num);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.corr-meter {
+  display: block;
+  border-radius: 2px;
+}
+
+.clip-latch {
+  min-height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 4px;
+  background: var(--color-well);
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.clip-latch[data-clipped="true"] {
+  border-color: var(--color-error-border);
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+@media (max-width: 600px) {
+  .console-meters {
+    margin-left: 0;
+  }
+}

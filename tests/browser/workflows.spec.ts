@@ -776,6 +776,44 @@ test("Instrument signal scope measures selection, reads cursor on hover, and loc
   expect(endVal - startVal).toBe(48000);
 });
 
+test("Console monitor provides routing switches, peak hold, and stereo correlation", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await openAudio(page);
+  const monitor = page.getByRole("region", { name: "Monitor" });
+  await expect(monitor).toHaveCount(0);
+
+  await page.getByRole("button", { name: /^Theme:/ }).click();
+  await page.getByRole("radio", { name: /^Console/ }).check();
+  await page.keyboard.press("Escape");
+  await expect(monitor).toBeVisible();
+
+  const mono = monitor.getByRole("button", { name: "Mono" });
+  const dim = monitor.getByRole("button", { name: "Dim −15 dB" });
+  const mute = monitor.getByRole("button", { name: "Mute" });
+  await mono.click();
+  await expect(mono).toHaveAttribute("aria-pressed", "true");
+  await dim.click();
+  await expect(dim).toHaveAttribute("aria-pressed", "true");
+  await mute.click();
+  await expect(mute).toHaveAttribute("aria-pressed", "true");
+
+  // Pre-fader peak hold and correlation still read the stereo sine while muted.
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await expect
+    .poll(() => monitor.locator("[data-peak-hold]").textContent())
+    .toBe("−6.0 dB");
+  await expect
+    .poll(() => monitor.locator(".corr-value").textContent())
+    .toBe("+1.00");
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+
+  // Clicking CLIP clears held peak back to −∞.
+  await monitor.getByRole("button", { name: "CLIP" }).click();
+  await expect(monitor.locator("[data-peak-hold]")).toHaveText("−∞");
+});
+
 test("pre-redesign fixes: live loop edits, clearable numbers, rendered-format preview, page guards", async ({
   page,
 }) => {
