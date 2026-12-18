@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { PointerEvent } from "react";
 import { useTheme } from "../../hooks/useTheme";
 import { drawWaveform } from "./drawWaveform";
 import { envelopes } from "./envelope";
@@ -53,11 +54,15 @@ export function WaveformVisualizer({
     const el = canvas.current;
     if (!el) return;
     const measure = () => {
+      // Measure the content box: a theme may draw a border (the Sampler
+      // bezel) around the canvas, and the bitmap only fills the inside.
       const r = el.getBoundingClientRect();
-      if (r.width > 0)
+      const width = r.width - (el.offsetWidth - el.clientWidth);
+      const height = r.height - (el.offsetHeight - el.clientHeight);
+      if (width > 0)
         setViewport({
-          width: r.width,
-          height: r.height,
+          width,
+          height,
           dpr: window.devicePixelRatio || 1,
         });
     };
@@ -129,8 +134,7 @@ export function WaveformVisualizer({
         style={{ touchAction: "none" }}
         onPointerDown={(e) => {
           if (!buffer || e.button !== 0) return;
-          const rect = e.currentTarget.getBoundingClientRect();
-          const x = e.clientX - rect.left;
+          const x = pointerX(e);
           const a = tx(loopStartSec),
             b = tx(loopEndSec);
           const tolerance = e.pointerType === "touch" ? 24 : 12;
@@ -151,7 +155,7 @@ export function WaveformVisualizer({
         onPointerMove={(e) => {
           if (!buffer || drag.current?.pointer !== e.pointerId) return;
           const d = drag.current;
-          const x = e.clientX - e.currentTarget.getBoundingClientRect().left;
+          const x = pointerX(e);
           const t = xTime(x);
           const frame = 1 / buffer.sampleRate;
           if (d.mode === "start")
@@ -199,4 +203,10 @@ export function WaveformVisualizer({
       </div>
     </div>
   );
+}
+
+/** Pointer x within the canvas's content box, excluding any theme border. */
+function pointerX(e: PointerEvent<HTMLCanvasElement>) {
+  const el = e.currentTarget;
+  return e.clientX - el.getBoundingClientRect().left - el.clientLeft;
 }
