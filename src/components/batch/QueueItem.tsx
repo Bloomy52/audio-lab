@@ -90,6 +90,7 @@ export function QueueItem({
         {item.outputBlob && (
           <button
             aria-label={`Download ${item.outputFileName}`}
+            title={item.outputFileName}
             onClick={() => saveBlob(item.outputBlob!, item.outputFileName!)}
           >
             Download
