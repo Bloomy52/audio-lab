@@ -64,21 +64,29 @@ export function peakRange(
 ): { min: number; max: number } {
   let min = 1,
     max = -1;
-  const level = levels.filter((l) => l.step <= framesPerPixel).at(-1);
-  if (level) {
-    const end = Math.min(
-      level.min.length - 1,
-      Math.floor((last - 1) / level.step),
-    );
-    for (let b = Math.floor(first / level.step); b <= end; b++) {
-      min = Math.min(min, level.min[b]);
-      max = Math.max(max, level.max[b]);
-    }
-  } else {
-    for (let i = first; i < last; i++) {
+  const scan = (from: number, to: number) => {
+    for (let i = from; i < to; i++) {
       min = Math.min(min, data[i]);
       max = Math.max(max, data[i]);
     }
+  };
+  const level = levels.filter((l) => l.step <= framesPerPixel).at(-1);
+  // Only blocks lying wholly inside [first, last) are read from the cache;
+  // the partial blocks at either edge are scanned sample by sample, so no
+  // sample outside the range can leak into the result.
+  const blockFirst = level ? Math.ceil(first / level.step) : 0;
+  const blockLast = level
+    ? Math.min(level.min.length, Math.floor(last / level.step))
+    : 0;
+  if (!level || blockFirst >= blockLast) {
+    scan(first, last);
+  } else {
+    scan(first, blockFirst * level.step);
+    for (let b = blockFirst; b < blockLast; b++) {
+      min = Math.min(min, level.min[b]);
+      max = Math.max(max, level.max[b]);
+    }
+    scan(Math.min(last, blockLast * level.step), last);
   }
   return { min, max };
 }
