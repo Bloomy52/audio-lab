@@ -153,7 +153,15 @@
 
 /* Physical keys: lit from above, with a short shadow underneath. */
 [data-theme="sampler"]
-  button:not(.quiet, .primary, .play, .link, [role="tab"], .sampler-pad),
+  button:not(
+    .quiet,
+    .primary,
+    .play,
+    .link,
+    [role="tab"],
+    .sampler-pad,
+    .clip-latch
+  ),
 [data-theme="sampler"] .button {
   background: linear-gradient(#3b3834, #312e2b);
   border-color: #4d4842;
@@ -238,7 +246,9 @@
     inset 0 1px 0 rgb(255 225 168 / 0.2);
 }
 
-[data-theme="sampler"] .sampler-controls button[aria-pressed="true"] {
+[data-theme="sampler"]
+  :is(.sampler-controls, .signal-scope, .console-routing)
+  button[aria-pressed="true"] {
   border-color: var(--color-accent);
   background: var(--color-pressed-bg);
   color: var(--color-pressed-text);
