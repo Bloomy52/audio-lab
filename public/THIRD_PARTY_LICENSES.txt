@@ -50,7 +50,7 @@ relink the engine are in vendor/ffmpeg/ of the Audio Lab repository
 
   https://github.com/Bloomy52/audio-lab/tree/main/vendor/ffmpeg
 
-  FFmpeg n7.1      https://github.com/FFmpeg/FFmpeg/tree/b08d7969c550a804a59511c7b83f2dd8cc0499b8
+  FFmpeg n7.1.6    https://github.com/FFmpeg/FFmpeg/tree/bfc1195a2bc9b3d88cd4d1fddfb23193a6ef08ee
   ffmpeg.wasm      https://github.com/ffmpegwasm/ffmpeg.wasm/tree/f876f907c7e9b9bf51d4ed0b913a855a63ae63fc
   LAME             https://github.com/ffmpegwasm/lame/tree/2badea1974ae36cb8312afe99cff1e6b3b5decee
 
@@ -345,7 +345,7 @@ PART 2: AUDIO ENGINE (ffmpeg-core.js / ffmpeg-core.wasm)
 
 ===============================================================================
 FFmpeg
-Version 7.1 (commit b08d7969c550a804a59511c7b83f2dd8cc0499b8) | LGPL-2.1-or-later
+Version 7.1.6 (commit bfc1195a2bc9b3d88cd4d1fddfb23193a6ef08ee) | LGPL-2.1-or-later
 https://ffmpeg.org | https://ffmpeg.org/legal.html
 -------------------------------------------------------------------------------
 
