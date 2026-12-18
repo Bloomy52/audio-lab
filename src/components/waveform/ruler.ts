@@ -85,3 +85,16 @@ function labelDecimals(stepSec: number): number {
       return d;
   return 6;
 }
+
+/** A horizontal span [from, to] in CSS pixels. */
+export type Span = readonly [number, number];
+
+/**
+ * Where a label of `width` wanting to start at `x` can go: moved right past
+ * any handle it would overlap, 3px clear.
+ */
+export function clearOf(x: number, width: number, handles: Span[]) {
+  for (const [a, b] of [...handles].sort((p, q) => p[0] - q[0]))
+    if (b + 3 > x && a - 3 < x + width) x = b + 3;
+  return x;
+}

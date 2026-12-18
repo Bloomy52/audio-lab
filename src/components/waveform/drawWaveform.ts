@@ -1,5 +1,5 @@
 import { peakRange, type Envelope } from "./envelope";
-import { rulerTicks } from "./ruler";
+import { clearOf, rulerTicks, type Span } from "./ruler";
 import type { WaveformTheme } from "./theme";
 
 /** Height of the time band above the channels, plain and with the ruler. */
@@ -48,9 +48,20 @@ export function drawWaveform(
   ctx.fillStyle = theme.background;
   ctx.fillRect(0, 0, w, h);
   const top = ruler ? RULER_BAND : TIME_BAND;
-  if (ruler)
-    drawRuler(ctx, { w, h, top, origin, visible, theme }, buffer.sampleRate);
-  else drawTimeGrid(ctx, { w, h, top, origin, visible, theme });
+  // Where the handles cross the time band: each line, plus Instrument's top
+  // caliper jaw, which reaches 12px into the loop. Time labels step past them.
+  const handles: Span[] = [];
+  for (const [x, side] of [
+    [tx(loopStartSec), 1],
+    [tx(loopEndSec), -1],
+  ] as const) {
+    handles.push([x - 1, x + 1]);
+    if (theme.handle === "caliper")
+      handles.push(side > 0 ? [x, x + 12] : [x - 12, x]);
+  }
+  const band = { w, h, top, origin, visible, theme, handles };
+  if (ruler) drawRuler(ctx, band, buffer.sampleRate);
+  else drawTimeGrid(ctx, band);
   for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
     const bandTop = top + (ch * (h - top)) / buffer.numberOfChannels;
     const height = (h - top) / buffer.numberOfChannels;
@@ -193,6 +204,8 @@ interface Band {
   origin: number;
   visible: number;
   theme: WaveformTheme;
+  /** Spans of the time band covered by loop handles. */
+  handles: Span[];
 }
 
 /**
@@ -201,7 +214,7 @@ interface Band {
  */
 function drawTimeGrid(
   ctx: CanvasRenderingContext2D,
-  { w, h, origin, visible, theme }: Band,
+  { w, h, origin, visible, theme, handles }: Band,
 ) {
   const tx = (t: number) => ((t - origin) / visible) * w;
   const step = gridStep(visible, w, 80);
@@ -219,9 +232,11 @@ function drawTimeGrid(
     ctx.lineTo(x, h);
     ctx.stroke();
     const label = `${t.toFixed(decimals)}s`;
-    if (x + 4 + ctx.measureText(label).width > w) continue;
+    const width = ctx.measureText(label).width;
+    const lx = clearOf(x + 4, width, handles);
+    if (lx + width > w) continue;
     ctx.fillStyle = theme.timeLabel;
-    ctx.fillText(label, x + 4, 14);
+    ctx.fillText(label, lx, 14);
   }
 }
 
@@ -232,7 +247,7 @@ function drawTimeGrid(
  */
 function drawRuler(
   ctx: CanvasRenderingContext2D,
-  { w, h, top, origin, visible, theme }: Band,
+  { w, h, top, origin, visible, theme, handles }: Band,
   sampleRate: number,
 ) {
   const fx = (frame: number) =>
@@ -269,12 +284,13 @@ function drawRuler(
       ctx.measureText(seconds).width,
       ctx.measureText(frames).width,
     );
-    if (x + 4 + width > w) continue;
+    const lx = clearOf(x + 4, width, handles);
+    if (lx + width > w) continue;
     ctx.fillStyle = theme.timeLabel;
-    ctx.fillText(seconds, x + 4, 13);
+    ctx.fillText(seconds, lx, 13);
     ctx.font = `10px ${theme.font}`;
     ctx.globalAlpha = 0.75;
-    ctx.fillText(frames, x + 4, 27);
+    ctx.fillText(frames, lx, 27);
     ctx.globalAlpha = 1;
   }
   ctx.strokeStyle = theme.grid;
