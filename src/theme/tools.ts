@@ -26,6 +26,24 @@ export const TOOLS = [
     name: "Queue on screen",
     description: "Shows the batch queue on a backlit display panel.",
   },
+  {
+    id: "slicePads",
+    name: "Slice pads & pitch",
+    description:
+      "Trigger loop slices as pads (keys 1–8) and audition pitch shifts.",
+  },
+  {
+    id: "signalScope",
+    name: "Signal scope",
+    description:
+      "Triggered oscilloscope, live spectrum, hover cursor readout, and Peak/RMS/DC metrics.",
+  },
+  {
+    id: "consoleMonitor",
+    name: "Console monitor",
+    description:
+      "Mono/L/R/Dim/Mute monitor routing, held peak with CLIP latch, and phase correlation.",
+  },
 ] as const;
 
 export type ToolId = (typeof TOOLS)[number]["id"];

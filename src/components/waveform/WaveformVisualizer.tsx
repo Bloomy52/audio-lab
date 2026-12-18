@@ -11,6 +11,10 @@ interface Props {
   currentTimeSec: number;
   loopStartSec: number;
   loopEndSec: number;
+  slices?: readonly { startSec: number; endSec: number }[];
+  activeSlice?: number | null;
+  lockLength?: boolean;
+  onHoverFrame?: (frame: number | null) => void;
   onLoopChange: (a: number, b: number) => void;
   onSeek: (time: number) => void;
 }
@@ -19,6 +23,10 @@ export function WaveformVisualizer({
   currentTimeSec,
   loopStartSec,
   loopEndSec,
+  slices,
+  activeSlice,
+  lockLength = false,
+  onHoverFrame,
   onLoopChange,
   onSeek,
 }: Props) {
@@ -112,11 +120,15 @@ export function WaveformVisualizer({
       loopEndSec,
       theme: palette,
       ruler,
+      slices,
+      activeSlice,
     });
     el.dataset.handles = palette.handle;
   }, [
     theme,
     ruler,
+    slices,
+    activeSlice,
     fontsLoaded,
     buffer,
     cache,
@@ -164,21 +176,43 @@ export function WaveformVisualizer({
           if (mode === "seek") onSeek(xTime(x));
         }}
         onPointerMove={(e) => {
-          if (!buffer || drag.current?.pointer !== e.pointerId) return;
-          const d = drag.current;
+          if (!buffer) return;
           const x = pointerX(e);
           const t = xTime(x);
+          if (onHoverFrame) {
+            const frame = Math.max(
+              0,
+              Math.min(buffer.length - 1, Math.round(t * buffer.sampleRate)),
+            );
+            onHoverFrame(frame);
+          }
+          if (drag.current?.pointer !== e.pointerId) return;
+          const d = drag.current;
           const frame = 1 / buffer.sampleRate;
-          if (d.mode === "start")
-            onLoopChange(
-              Math.max(0, Math.min(loopEndSec - frame, t)),
-              loopEndSec,
-            );
-          if (d.mode === "end")
-            onLoopChange(
-              loopStartSec,
-              Math.min(duration, Math.max(loopStartSec + frame, t)),
-            );
+          if (d.mode === "start") {
+            if (lockLength) {
+              const len = d.end - d.start;
+              const a = Math.max(0, Math.min(duration - len, t));
+              onLoopChange(a, a + len);
+            } else {
+              onLoopChange(
+                Math.max(0, Math.min(loopEndSec - frame, t)),
+                loopEndSec,
+              );
+            }
+          }
+          if (d.mode === "end") {
+            if (lockLength) {
+              const len = d.end - d.start;
+              const b = Math.min(duration, Math.max(len, t));
+              onLoopChange(b - len, b);
+            } else {
+              onLoopChange(
+                loopStartSec,
+                Math.min(duration, Math.max(loopStartSec + frame, t)),
+              );
+            }
+          }
           if (d.mode === "seek") onSeek(t);
           if (d.mode === "region") {
             const len = d.end - d.start;
@@ -187,6 +221,7 @@ export function WaveformVisualizer({
             onLoopChange(a, a + len);
           }
         }}
+        onPointerLeave={() => onHoverFrame?.(null)}
         onPointerUp={(e) => {
           drag.current = null;
           if (e.currentTarget.hasPointerCapture(e.pointerId))

@@ -152,7 +152,8 @@
 }
 
 /* Physical keys: lit from above, with a short shadow underneath. */
-[data-theme="sampler"] button:not(.quiet, .primary, .play, .link, [role="tab"]),
+[data-theme="sampler"]
+  button:not(.quiet, .primary, .play, .link, [role="tab"], .sampler-pad),
 [data-theme="sampler"] .button {
   background: linear-gradient(#3b3834, #312e2b);
   border-color: #4d4842;
@@ -215,6 +216,38 @@
 
 [data-theme="sampler"] input[type="number"] {
   border-color: #141311;
+}
+
+[data-theme="sampler"] .sampler-pad {
+  border: 2px solid #141311;
+  background: linear-gradient(#373430, #2b2926);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 2px 0 #121110;
+}
+
+[data-theme="sampler"] .sampler-pad[aria-pressed="true"] {
+  border-color: #a67428;
+}
+
+[data-theme="sampler"] .sampler-pad[data-playing="true"] {
+  border-color: #ffb547;
+  background: linear-gradient(#4a381d, #362814);
+  box-shadow:
+    0 0 10px -2px rgb(255 181 71 / 0.65),
+    inset 0 1px 0 rgb(255 225 168 / 0.2);
+}
+
+[data-theme="sampler"] .sampler-controls button[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-pressed-bg);
+  color: var(--color-pressed-text);
+}
+
+[data-theme="sampler"] .sampler-pitch-value {
+  font-family: var(--font-display);
+  color: #ffb547;
+  text-shadow: 0 0 6px rgb(255 181 71 / 0.4);
 }
 
 /* ------------------------------------------------------------- Instrument */
@@ -281,7 +314,8 @@
 [data-theme="instrument"] .readout dd,
 [data-theme="instrument"] .meta,
 [data-theme="instrument"] .zoom span,
-[data-theme="instrument"] .queue-size {
+[data-theme="instrument"] .queue-size,
+[data-theme="instrument"] .signal-stats dd {
   font-variation-settings: "MONO" 1;
 }
 
@@ -378,7 +412,8 @@
 [data-theme="console"] label,
 [data-theme="console"] .readout dt,
 [data-theme="console"] .queue-head,
-[data-theme="console"] .badge {
+[data-theme="console"] .badge,
+[data-theme="console"] .console-stat-label {
   font-stretch: 85%;
 }
 
@@ -431,6 +466,19 @@
   background: #e8e2d0;
   color: #18201d;
   font-weight: 600;
+}
+
+[data-theme="console"] .console-monitor-label {
+  padding: 2px 8px;
+  border-radius: 2px;
+  background: #e8e2d0;
+  color: #18201d;
+  font-stretch: 75%;
+  font-weight: 700;
+}
+
+[data-theme="console"] .clip-latch[data-clipped="true"] {
+  box-shadow: 0 0 8px rgb(229 72 77 / 0.55);
 }
 
 /* ------------------------------------------------------------------- Loop */

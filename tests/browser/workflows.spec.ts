@@ -684,6 +684,136 @@ test("Sampler and Instrument draw their own handles; Sampler puts the queue on s
   await expect(queue).toHaveClass(/queue-screen/);
 });
 
+test("Sampler slice pads trigger slices, span loop bounds, and adjust pitch", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await openAudio(page);
+  const padsRegion = page.getByRole("region", { name: "Sampler pads" });
+  await expect(padsRegion).toHaveCount(0);
+
+  await page.getByRole("button", { name: /^Theme:/ }).click();
+  await page.getByRole("radio", { name: /^Sampler/ }).check();
+  await page.keyboard.press("Escape");
+  await expect(padsRegion).toBeVisible();
+
+  await expect(padsRegion.locator(".sampler-pad")).toHaveCount(8);
+  await padsRegion.getByRole("button", { name: "4", exact: true }).click();
+  await expect(padsRegion.locator(".sampler-pad")).toHaveCount(4);
+
+  // Trigger pad 2 and crop loop to that slice (second quarter of 96000 frames).
+  await padsRegion.getByRole("button", { name: /^Pad 0?2\b/ }).click();
+  await padsRegion.getByRole("button", { name: "Loop to pad" }).click();
+  await expect(
+    page.getByRole("spinbutton", { name: "Loop start frame", exact: true }),
+  ).toHaveValue("24000");
+  await expect(
+    page.getByRole("spinbutton", { name: "Loop end frame", exact: true }),
+  ).toHaveValue("48000");
+
+  // Pitch slider changes readout and Reset restores 0 st.
+  const pitch = padsRegion.getByRole("slider", { name: /^Pitch/ });
+  await pitch.fill("5");
+  await expect(padsRegion.locator(".sampler-pitch-value")).toHaveText("+5 st");
+  await padsRegion.getByRole("button", { name: "Reset" }).click();
+  await expect(padsRegion.locator(".sampler-pitch-value")).toHaveText("0 st");
+});
+
+test("Instrument signal scope measures selection, reads cursor on hover, and locks loop length", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await openAudio(page);
+  const scope = page.getByRole("region", { name: "Signal scope" });
+  const stat = (name: string) => scope.locator(`dt:text-is("${name}") + dd`);
+  await expect(scope).toHaveCount(0);
+
+  await page.getByRole("button", { name: /^Theme:/ }).click();
+  await page.getByRole("radio", { name: /^Instrument/ }).check();
+  await page.keyboard.press("Escape");
+  await expect(scope).toBeVisible();
+
+  await expect(stat("Peak")).toHaveText("−6.0 dBFS");
+  await expect(stat("RMS")).toHaveText("−9.0 dBFS");
+  await expect(stat("Crest")).toHaveText("3.0 dB");
+  await expect(stat("DC offset")).toHaveText("0.000");
+  await expect(stat("Rate / BPM")).toHaveText("120.0 BPM (4/4)");
+  await expect(stat("Cursor")).toHaveText("Hover waveform");
+
+  // Hovering the waveform updates the cursor frame & sample readout.
+  const canvas = page.getByRole("img", { name: /Audio waveform/ });
+  const box = (await canvas.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
+  await expect(stat("Cursor")).not.toHaveText("Hover waveform");
+
+  // Locking loop length makes dragging IN shift OUT by the same amount.
+  for (const [name, value] of [
+    ["Loop start frame", 0],
+    ["Loop end frame", 48000],
+  ] as const) {
+    const input = page.getByRole("spinbutton", { name, exact: true });
+    await input.fill(String(value));
+    await input.press("Enter");
+  }
+  const lockButton = scope.getByRole("button", { name: "Lock loop length" });
+  await lockButton.click();
+  await expect(lockButton).toHaveAttribute("aria-pressed", "true");
+  await page.mouse.move(box.x + 2, box.y + 42);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.25, box.y + 42, { steps: 5 });
+  await page.mouse.up();
+  const startVal = Number(
+    await page
+      .getByRole("spinbutton", { name: "Loop start frame", exact: true })
+      .inputValue(),
+  );
+  const endVal = Number(
+    await page
+      .getByRole("spinbutton", { name: "Loop end frame", exact: true })
+      .inputValue(),
+  );
+  expect(startVal).toBeGreaterThan(10000);
+  expect(endVal - startVal).toBe(48000);
+});
+
+test("Console monitor provides routing switches, peak hold, and stereo correlation", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await openAudio(page);
+  const monitor = page.getByRole("region", { name: "Monitor" });
+  await expect(monitor).toHaveCount(0);
+
+  await page.getByRole("button", { name: /^Theme:/ }).click();
+  await page.getByRole("radio", { name: /^Console/ }).check();
+  await page.keyboard.press("Escape");
+  await expect(monitor).toBeVisible();
+
+  const mono = monitor.getByRole("button", { name: "Mono" });
+  const dim = monitor.getByRole("button", { name: "Dim −15 dB" });
+  const mute = monitor.getByRole("button", { name: "Mute" });
+  await mono.click();
+  await expect(mono).toHaveAttribute("aria-pressed", "true");
+  await dim.click();
+  await expect(dim).toHaveAttribute("aria-pressed", "true");
+  await mute.click();
+  await expect(mute).toHaveAttribute("aria-pressed", "true");
+
+  // Pre-fader peak hold and correlation still read the stereo sine while muted.
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await expect
+    .poll(() => monitor.locator("[data-peak-hold]").textContent())
+    .toBe("−6.0 dB");
+  await expect
+    .poll(() => monitor.locator(".corr-value").textContent())
+    .toBe("+1.00");
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+
+  // Clicking CLIP clears held peak back to −∞.
+  await monitor.getByRole("button", { name: "CLIP" }).click();
+  await expect(monitor.locator("[data-peak-hold]")).toHaveText("−∞");
+});
+
 test("pre-redesign fixes: live loop edits, clearable numbers, rendered-format preview, page guards", async ({
   page,
 }) => {

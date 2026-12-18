@@ -22,6 +22,9 @@ export interface WaveformView {
   theme: WaveformTheme;
   /** Draw the frame ruler (seconds and frame numbers) in the time band. */
   ruler: boolean;
+  /** Optional sampler slices to mark inside the loop. */
+  slices?: readonly { startSec: number; endSec: number }[];
+  activeSlice?: number | null;
 }
 
 export function drawWaveform(
@@ -39,6 +42,8 @@ export function drawWaveform(
     loopEndSec,
     theme,
     ruler,
+    slices,
+    activeSlice,
   }: WaveformView,
 ): HandleTab[] {
   const tabs: HandleTab[] = [];
@@ -108,6 +113,7 @@ export function drawWaveform(
   ctx.fillStyle = theme.outsideLoop;
   ctx.fillRect(0, top, Math.max(0, a), h - top);
   ctx.fillRect(Math.max(0, b), top, w - Math.max(0, b), h - top);
+  if (slices?.length) drawSlices(ctx, { slices, activeSlice, tx, top, h, w, a, b, theme });
   // Each handle is a full-height line plus a theme-chosen marker just below
   // the time band, opening into the loop (In to the right, Out to the left):
   // "tab" is a labelled block, "flag" a pennant with its label beside it,
@@ -306,4 +312,68 @@ export function gridStep(visibleSec: number, widthPx: number, minPx: number) {
   const magnitude = 10 ** Math.floor(Math.log10(raw));
   for (const m of [1, 2, 5, 10]) if (m * magnitude >= raw) return m * magnitude;
   return 10 * magnitude;
+}
+
+function drawSlices(
+  ctx: CanvasRenderingContext2D,
+  {
+    slices,
+    activeSlice,
+    tx,
+    top,
+    h,
+    w,
+    a,
+    b,
+    theme,
+  }: {
+    slices: readonly { startSec: number; endSec: number }[];
+    activeSlice?: number | null;
+    tx: (t: number) => number;
+    top: number;
+    h: number;
+    w: number;
+    a: number;
+    b: number;
+    theme: WaveformTheme;
+  },
+) {
+  ctx.save();
+  if (activeSlice != null && slices[activeSlice]) {
+    const sx0 = Math.max(0, tx(slices[activeSlice].startSec));
+    const sx1 = Math.min(w, tx(slices[activeSlice].endSec));
+    if (sx1 > sx0) {
+      ctx.fillStyle = theme.loopIn;
+      ctx.globalAlpha = 0.14;
+      ctx.fillRect(sx0, top, sx1 - sx0, h - top);
+    }
+  }
+  ctx.strokeStyle = theme.loopIn;
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 4]);
+  ctx.globalAlpha = 0.45;
+  ctx.beginPath();
+  for (let i = 1; i < slices.length; i++) {
+    const sx = Math.round(tx(slices[i].startSec)) + 0.5;
+    if (sx <= 0 || sx >= w) continue;
+    ctx.moveTo(sx, top);
+    ctx.lineTo(sx, h);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.font = `600 10px ${theme.font}`;
+  ctx.fillStyle = theme.loopIn;
+  ctx.globalAlpha = 0.75;
+  for (let i = 0; i < slices.length; i++) {
+    const sx0 = tx(slices[i].startSec);
+    const sx1 = tx(slices[i].endSec);
+    if (sx1 - sx0 < 24) continue;
+    const label = String(i + 1);
+    const lw = ctx.measureText(label).width;
+    const lx = i === 0 ? Math.max(sx0 + 4, a + 38) : sx0 + 4;
+    if (lx + lw > Math.min(sx1 - 3, b - 38) || lx < 2 || lx + lw > w - 2)
+      continue;
+    ctx.fillText(label, lx, top + 12);
+  }
+  ctx.restore();
 }

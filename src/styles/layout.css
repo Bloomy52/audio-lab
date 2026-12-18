@@ -206,6 +206,7 @@ main {
     grid-column: 1;
     grid-row: 1;
     min-height: 0;
+    overflow-y: auto;
     padding: 14px 16px 10px;
   }
 
