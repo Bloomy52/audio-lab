@@ -166,9 +166,14 @@ test("touch can drag markers, resize redraws, region export uses worker and true
   await expect
     .poll(() =>
       canvas.evaluate(
+        // The bitmap fills the content box, inside any theme border.
         (el) =>
           el.width ===
-          Math.round(el.getBoundingClientRect().width * devicePixelRatio),
+          Math.round(
+            (el.getBoundingClientRect().width -
+              (el.offsetWidth - el.clientWidth)) *
+              devicePixelRatio,
+          ),
       ),
     )
     .toBe(true);
@@ -677,4 +682,72 @@ test("Sampler and Instrument draw their own handles; Sampler puts the queue on s
   await expect(queue).not.toHaveClass(/queue-screen/);
   await pickTheme("Sampler");
   await expect(queue).toHaveClass(/queue-screen/);
+});
+
+test("pre-redesign fixes: live loop edits, clearable numbers, rendered-format preview, page guards", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await openAudio(page);
+
+  // Editing a bound while playing keeps playback going instead of rewinding.
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Pause", exact: true }),
+  ).toBeVisible();
+  const endField = page.getByRole("spinbutton", {
+    name: "Loop end frame",
+    exact: true,
+  });
+  await endField.fill("90000");
+  await endField.press("Enter");
+  await expect(endField).toHaveValue("90000");
+  await expect(
+    page.getByRole("button", { name: "Pause", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+
+  // Clearing a number field restores its value rather than turning it to 0.
+  await page.getByRole("tab", { name: "Output" }).click();
+  const format = page.getByRole("combobox", { name: "Format", exact: true });
+  await format.selectOption("opus");
+  const bitrate = page.getByRole("spinbutton", { name: "Bitrate (kbps)" });
+  const before = await bitrate.inputValue();
+  expect(Number(before)).toBeGreaterThan(0);
+  await bitrate.fill("");
+  await bitrate.blur();
+  await expect(bitrate).toHaveValue(before);
+
+  // The preview follows the rendered file's format, not the current setting.
+  await format.selectOption("wav");
+  await page.getByRole("button", { name: "Export & convert audio" }).click();
+  const preview = page.getByLabel("Rendered output preview");
+  await expect(preview).toBeVisible();
+  await format.selectOption("raw_pcm");
+  await expect(preview).toBeVisible();
+  await page.getByRole("button", { name: "Export & convert audio" }).click();
+  await expect(preview).toHaveCount(0);
+  await format.selectOption("wav");
+  await expect(preview).toHaveCount(0);
+
+  // A file dropped outside a drop zone is refused rather than opened.
+  const refused = await page.evaluate(() => {
+    const data = new DataTransfer();
+    data.items.add(new File(["x"], "stray.wav", { type: "audio/wav" }));
+    const drop = new DragEvent("drop", {
+      dataTransfer: data,
+      bubbles: true,
+      cancelable: true,
+    });
+    document.querySelector("footer")!.dispatchEvent(drop);
+    return drop.defaultPrevented;
+  });
+  expect(refused).toBe(true);
+
+  // Leaving with a track loaded asks first.
+  const dialog = page.waitForEvent("dialog");
+  void page.close({ runBeforeUnload: true });
+  const shown = await dialog;
+  expect(shown.type()).toBe("beforeunload");
+  await shown.accept();
 });

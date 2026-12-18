@@ -40,16 +40,6 @@ state survives switching.
 Buttons come in three weights: default, `.primary` (one per workspace) and
 `.quiet` (minor actions). Helper text uses `.hint`.
 
-## Known bugs (not layout)
-
-- Changing loop bounds stops playback and rewinds, because `useSourcePreview`
-  calls `loadBuffer`. `AudioStudioPlayer.setLoopPoints` can update bounds live.
-- The result preview is hidden or shown based on the current output format, not
-  the format of the rendered file (`showPreview` in `LoopStudio.tsx`).
-- Clearing the bitrate or target size field turns it into `0`.
-- Nothing warns before a refresh or tab close discards the session, or stops a
-  file dropped outside the dropzone from replacing the page.
-
 ## Themes
 
 Five themes: Refined (default), Sampler, Instrument, Console and Loop. The
