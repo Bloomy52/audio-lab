@@ -48,3 +48,27 @@ test("ticks start at the first visible frame when panned", () => {
   assert.ok(t.major[0] >= 2.5 * 44100);
   assert.ok(t.major.at(-1) <= 3.5 * 44100);
 });
+
+test("time labels step past handles they would overlap, and only those", async () => {
+  const { clearOf } = await import("../src/components/waveform/ruler.ts");
+  // Instrument's In jaw at frame 0 covers [0, 12]: the "0 s" label moves past it.
+  assert.equal(
+    clearOf(4.5, 20, [
+      [-1, 1],
+      [0, 12],
+    ]),
+    15,
+  );
+  // A plain handle line at 0 leaves the label where it was.
+  assert.equal(clearOf(4.5, 20, [[-1, 1]]), 4.5);
+  // A line through the middle of a label pushes it past the line.
+  assert.equal(clearOf(100, 30, [[109, 111]]), 114);
+  // Clearing one handle can land on the next; it steps past both.
+  assert.equal(
+    clearOf(100, 30, [
+      [129, 131],
+      [109, 111],
+    ]),
+    134,
+  );
+});
