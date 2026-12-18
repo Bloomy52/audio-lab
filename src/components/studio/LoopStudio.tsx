@@ -7,6 +7,7 @@ import { useStudioPlayer } from "../../hooks/useStudioPlayer";
 import { useStudioShortcuts } from "../../hooks/useStudioShortcuts";
 import { useToolEnabled } from "../../hooks/useTools";
 import { useTrackLoader } from "../../hooks/useTrackLoader";
+import { useLeaveWarning } from "../../hooks/usePageGuards";
 import type { LoadedAudioTrack } from "../../types/audio";
 import { FileDropzone } from "../common/FileDropzone";
 import { ExportSettings } from "../ExportSettings";
@@ -30,6 +31,7 @@ export function LoopStudio({ active = true }: { active?: boolean }) {
   const bounds = useLoopBounds(track, job);
   const exporter = useStudioExport(track, bounds, job, playback);
   const { start, end } = bounds;
+  useLeaveWarning(track !== null);
   const sourcePreview = useSourcePreview(
     playback,
     track,
@@ -172,7 +174,7 @@ export function LoopStudio({ active = true }: { active?: boolean }) {
                 <ExportResultPanel
                   result={exporter.result}
                   stale={exporter.resultIsStale}
-                  showPreview={exporter.options.format !== "raw_pcm"}
+                  showPreview={exporter.result.playable}
                 />
               ),
             }
