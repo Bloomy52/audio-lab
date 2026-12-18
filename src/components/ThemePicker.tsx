@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { setTheme, useTheme } from "../hooks/useTheme";
+import { resetTools, setToolEnabled, useTools } from "../hooks/useTools";
 import { THEMES } from "../theme/themes";
 
 function Swatches({ colors }: { colors: readonly string[] }) {
@@ -12,12 +13,24 @@ function Swatches({ colors }: { colors: readonly string[] }) {
   );
 }
 
+/** "On by default in Instrument." — or a note that no theme turns it on. */
+function defaultNote(toolId: string) {
+  const names = THEMES.filter((t) =>
+    (t.tools as readonly string[]).includes(toolId),
+  ).map((t) => t.name);
+  return names.length
+    ? `On by default in ${names.join(" and ")}.`
+    : "Off by default in every theme.";
+}
+
 /**
- * Header button that opens a list of themes. Uses the native popover, so a
- * click outside or Escape closes it. Picking a theme applies it immediately.
+ * Header button that opens the theme list and the optional tools. Uses the
+ * native popover, so a click outside or Escape closes it. Changes apply
+ * immediately.
  */
 export function ThemePicker() {
   const active = useTheme();
+  const { tools, customized } = useTools();
   const id = useId();
   const current = THEMES.find((t) => t.id === active) ?? THEMES[0];
   return (
@@ -49,6 +62,29 @@ export function ThemePicker() {
               </span>
             </label>
           ))}
+        </fieldset>
+        <fieldset className="tool-options">
+          <legend>Tools</legend>
+          {tools.map((tool) => (
+            <label key={tool.id} className="check tool-option">
+              <input
+                type="checkbox"
+                checked={tool.enabled}
+                onChange={(e) => setToolEnabled(tool.id, e.target.checked)}
+              />
+              <span className="theme-text">
+                <strong>{tool.name}</strong>
+                <span className="hint">
+                  {tool.description} {defaultNote(tool.id)}
+                </span>
+              </span>
+            </label>
+          ))}
+          {customized && (
+            <button className="quiet" onClick={resetTools}>
+              Use theme defaults
+            </button>
+          )}
         </fieldset>
       </div>
     </>

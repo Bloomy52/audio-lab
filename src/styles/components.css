@@ -585,3 +585,23 @@ dialog pre {
   font-size: 13px;
   font-weight: 600;
 }
+
+.tool-options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 14px;
+}
+
+.tool-option {
+  align-items: flex-start;
+  padding: 8px;
+}
+
+.tool-option input {
+  margin-top: 2px;
+}
+
+.tool-options > button {
+  align-self: flex-start;
+}

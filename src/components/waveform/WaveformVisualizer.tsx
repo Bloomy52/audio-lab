@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { useTheme } from "../../hooks/useTheme";
-import { drawWaveform } from "./drawWaveform";
+import { useToolEnabled } from "../../hooks/useTools";
+import { drawWaveform, type HandleTab } from "./drawWaveform";
 import { envelopes } from "./envelope";
 import { readWaveformTheme } from "./theme";
 import { ZoomControls } from "./ZoomControls";
@@ -22,12 +23,14 @@ export function WaveformVisualizer({
   onSeek,
 }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const tabs = useRef<HandleTab[]>([]);
   const [viewport, setViewport] = useState({ width: 800, height: 240, dpr: 1 });
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState(0);
   // Redraw when the theme changes, and again once a theme's font has loaded,
   // since canvas text drawn before then uses a fallback face.
   const theme = useTheme();
+  const ruler = useToolEnabled("frameRuler");
   const [fontsLoaded, setFontsLoaded] = useState(0);
   useEffect(() => {
     const bump = () => setFontsLoaded((n) => n + 1);
@@ -100,7 +103,7 @@ export function WaveformVisualizer({
       el.width = pw;
       el.height = ph;
     }
-    drawWaveform(ctx, {
+    tabs.current = drawWaveform(ctx, {
       buffer,
       cache,
       width,
@@ -112,9 +115,11 @@ export function WaveformVisualizer({
       loopStartSec,
       loopEndSec,
       theme: readWaveformTheme(el),
+      ruler,
     });
   }, [
     theme,
+    ruler,
     fontsLoaded,
     buffer,
     cache,
@@ -130,16 +135,25 @@ export function WaveformVisualizer({
       <canvas
         ref={canvas}
         role="img"
+        data-frame-ruler={ruler ? "on" : "off"}
         aria-label={`Audio waveform for all ${buffer?.numberOfChannels ?? 0} channels. Loop ${loopStartSec.toFixed(6)} to ${loopEndSec.toFixed(6)} seconds. Edit exact bounds using the loop start and end frame inputs.`}
         style={{ touchAction: "none" }}
         onPointerDown={(e) => {
           if (!buffer || e.button !== 0) return;
           const x = pointerX(e);
+          const y =
+            e.clientY -
+            e.currentTarget.getBoundingClientRect().top -
+            e.currentTarget.clientTop;
           const a = tx(loopStartSec),
             b = tx(loopEndSec);
           const tolerance = e.pointerType === "touch" ? 24 : 12;
+          const tab = tabs.current.find(
+            (t) => x >= t.x && x <= t.x + t.w && y >= t.y && y <= t.y + t.h,
+          );
           let mode: "start" | "end" | "region" | "seek" = "seek";
-          if (Math.min(Math.abs(x - a), Math.abs(x - b)) <= tolerance)
+          if (tab) mode = tab.handle;
+          else if (Math.min(Math.abs(x - a), Math.abs(x - b)) <= tolerance)
             mode = Math.abs(x - a) <= Math.abs(x - b) ? "start" : "end";
           else if (e.shiftKey && x > a && x < b) mode = "region";
           drag.current = {

@@ -129,6 +129,7 @@
   --color-error-border: #8a3a28;
 
   --color-wave-bg: #1a1205;
+  --color-wave-ruler-bg: #22180a;
   --color-wave-grid: #3a2a10;
   --color-wave-label: #d9a95e;
   --color-wave-channel-label: #ffd08a;
@@ -137,6 +138,7 @@
   --color-wave-shade: rgba(16, 10, 2, 0.66);
   --color-loop-in: #ffe1a8;
   --color-loop-out: #ffe1a8;
+  --color-loop-ink: #2a1a00;
   --color-playhead: #fff3dc;
 }
 
@@ -243,6 +245,7 @@
   --color-error-border: #8a3b36;
 
   --color-wave-bg: #151a20;
+  --color-wave-ruler-bg: #1f262e;
   --color-wave-grid: #252e38;
   --color-wave-label: #c9d3dd;
   --color-wave-channel-label: #c9d3dd;
@@ -251,6 +254,7 @@
   --color-wave-shade: rgba(14, 17, 21, 0.62);
   --color-loop-in: #f2c230;
   --color-loop-out: #f2c230;
+  --color-loop-ink: #261d00;
   --color-playhead: #ff6b5a;
 }
 
@@ -332,6 +336,7 @@
   --color-loop-out-text: #ff8a8d;
 
   --color-wave-bg: #111714;
+  --color-wave-ruler-bg: #161e1a;
   --color-wave-grid: #1f2924;
   --color-wave-label: #a1aaa1;
   --color-wave-channel-label: #e8e2d0;
@@ -340,6 +345,7 @@
   --color-wave-shade: rgba(8, 11, 10, 0.6);
   --color-loop-in: #5fd3a0;
   --color-loop-out: #e5484d;
+  --color-loop-ink: #0f1412;
   --color-playhead: #f0e6c8;
 }
 
@@ -440,6 +446,7 @@
   --color-error-border: #8a3a4f;
 
   --color-wave-bg: #110f23;
+  --color-wave-ruler-bg: #18152f;
   --color-wave-grid: #221f42;
   --color-wave-label: #a4a0c9;
   --color-wave-channel-label: #eceaf7;
@@ -448,6 +455,7 @@
   --color-wave-shade: rgba(10, 8, 22, 0.6);
   --color-loop-in: #ff8a5b;
   --color-loop-out: #ff8a5b;
+  --color-loop-ink: #2b1206;
   --color-playhead: #eceaf7;
 }
 

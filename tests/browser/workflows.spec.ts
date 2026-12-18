@@ -515,7 +515,7 @@ test("themes apply to the page and waveform, persist, and stay accessible", asyn
       "data-theme",
       name.toLowerCase(),
     );
-    // A spot between the time labels and the first channel: plain background.
+    // A spot below the time band (plain or ruler) and above the waveform.
     await expect
       .poll(() =>
         canvas.evaluate((el: HTMLCanvasElement) => {
@@ -524,7 +524,7 @@ test("themes apply to the page and waveform, persist, and stay accessible", asyn
             .getContext("2d")!
             .getImageData(
               Math.round(60 * dpr),
-              Math.round(20 * dpr),
+              Math.round(70 * dpr),
               1,
               1,
             ).data;
@@ -542,4 +542,43 @@ test("themes apply to the page and waveform, persist, and stay accessible", asyn
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "loop");
   await expect(page.getByRole("button", { name: "Theme: Loop" })).toBeVisible();
+});
+
+test("frame ruler follows the theme default until the person chooses", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await openAudio(page);
+  const canvas = page.getByRole("img", { name: /Audio waveform/ });
+  const ruler = page.getByRole("checkbox", { name: /^Frame ruler/ });
+  const openPicker = () =>
+    page.getByRole("button", { name: /^Theme:/ }).click();
+  const pickTheme = (name: string) =>
+    page.getByRole("radio", { name: new RegExp(`^${name}`) }).check();
+
+  // Off by default in Refined, on by default in Instrument.
+  await expect(canvas).toHaveAttribute("data-frame-ruler", "off");
+  await openPicker();
+  await expect(ruler).not.toBeChecked();
+  await pickTheme("Instrument");
+  await expect(ruler).toBeChecked();
+  await expect(canvas).toHaveAttribute("data-frame-ruler", "on");
+
+  // The person's choice overrides the theme and survives a reload.
+  await ruler.uncheck();
+  await expect(canvas).toHaveAttribute("data-frame-ruler", "off");
+  await page.reload();
+  await openAudio(page);
+  await expect(canvas).toHaveAttribute("data-frame-ruler", "off");
+
+  // "Use theme defaults" hands the choice back to the theme.
+  await openPicker();
+  await page.getByRole("button", { name: "Use theme defaults" }).click();
+  await expect(ruler).toBeChecked();
+  await expect(canvas).toHaveAttribute("data-frame-ruler", "on");
+  await expect(
+    page.getByRole("button", { name: "Use theme defaults" }),
+  ).toHaveCount(0);
+  await pickTheme("Refined");
+  await expect(canvas).toHaveAttribute("data-frame-ruler", "off");
 });
