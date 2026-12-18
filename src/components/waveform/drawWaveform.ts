@@ -40,7 +40,8 @@ export function drawWaveform(
     theme,
     ruler,
   }: WaveformView,
-) {
+): HandleTab[] {
+  const tabs: HandleTab[] = [];
   const tx = (t: number) => ((t - origin) / visible) * w;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
@@ -89,9 +90,9 @@ export function drawWaveform(
   // both stay inside the canvas at the edges.
   // A handle scrolled out of view is not drawn, rather than pinned to an edge.
   ctx.font = `600 10px ${theme.font}`;
-  for (const [x, color, label, side] of [
-    [a, theme.loopIn, "IN", 1],
-    [b, theme.loopOut, "OUT", -1],
+  for (const [x, color, label, side, handle] of [
+    [a, theme.loopIn, "IN", 1, "start"],
+    [b, theme.loopOut, "OUT", -1, "end"],
   ] as const) {
     if (x < -1 || x > w + 1) continue;
     ctx.strokeStyle = color;
@@ -104,6 +105,7 @@ export function drawWaveform(
     const tabX = Math.max(0, Math.min(w - tabW, side > 0 ? x : x - tabW));
     ctx.fillStyle = color;
     ctx.fillRect(tabX, top, tabW, 16);
+    tabs.push({ handle, x: tabX, y: top, w: tabW, h: 16 });
     ctx.fillStyle = theme.loopInk;
     ctx.fillText(label, tabX + 6, top + 12);
   }
@@ -127,6 +129,16 @@ export function drawWaveform(
   ctx.moveTo(pos, 0);
   ctx.lineTo(pos, h);
   ctx.stroke();
+  return tabs;
+}
+
+/** Where a loop handle's tab was drawn, in CSS pixels, for hit testing. */
+export interface HandleTab {
+  handle: "start" | "end";
+  x: number;
+  y: number;
+  w: number;
+  h: number;
 }
 
 interface Band {
