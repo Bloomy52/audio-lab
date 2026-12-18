@@ -19,8 +19,12 @@ class Context {
   }
   createBufferSource() {
     const s = {
+      playbackRate: { value: 1 },
+      startArgs: null,
       onended: null,
-      start() {},
+      start(...args) {
+        s.startArgs = args;
+      },
       stop() {},
       connect() {},
       disconnect() {},
@@ -127,5 +131,34 @@ test("mono audio reports a single level", async () => {
   await p.play();
   p.getContext().levels = [0.75, 0.5];
   assert.deepEqual(p.getLevels(), [0.75]);
+  p.dispose();
+});
+
+test("setPlaybackRate scales playback clock and live source rate", async () => {
+  const p = new AudioStudioPlayer();
+  p.loadBuffer({ duration: 10 }, 0, 10);
+  p.setPlaybackRate(2);
+  await p.play();
+  const ctx = p.getContext();
+  assert.equal(ctx.nodes[0].playbackRate.value, 2);
+  ctx.currentTime = 1.5;
+  assert.equal(p.getCurrentTime(), 3);
+  p.setPlaybackRate(0.5);
+  assert.equal(ctx.nodes[0].playbackRate.value, 0.5);
+  ctx.currentTime = 3.5;
+  assert.equal(p.getCurrentTime(), 4);
+  p.dispose();
+});
+
+test("playSlice triggers a bounded non-looped segment", async () => {
+  const p = new AudioStudioPlayer();
+  p.loadBuffer({ duration: 10 }, 0, 10);
+  await p.playSlice(2, 3.5);
+  const ctx = p.getContext();
+  assert.equal(ctx.nodes.length, 1);
+  assert.equal(ctx.nodes[0].loop, false);
+  assert.deepEqual(ctx.nodes[0].startArgs, [0, 2, 1.5]);
+  ctx.currentTime = 5;
+  assert.equal(p.getCurrentTime(), 3.5);
   p.dispose();
 });

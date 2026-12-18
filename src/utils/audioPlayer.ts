@@ -10,6 +10,8 @@ export class AudioStudioPlayer {
   private loopStart = 0;
   private loopEnd = 0;
   private volume = 1;
+  private playbackRate = 1;
+  private sliceEndTime: number | null = null;
   private epoch = 0;
   private frame: number | null = null;
   private timeCallback: ((time: number) => void) | null = null;
@@ -73,25 +75,58 @@ export class AudioStudioPlayer {
     if (this.gain && this.ctx)
       this.gain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.01);
   }
+  setPlaybackRate(rate: number) {
+    const next = Math.max(0.25, Math.min(4, Number.isFinite(rate) ? rate : 1));
+    if (next === this.playbackRate) return;
+    if (this.playing && this.ctx) {
+      this.offset = this.getCurrentTime();
+      this.startTime = this.ctx.currentTime;
+      if (this.source?.playbackRate) this.source.playbackRate.value = next;
+    }
+    this.playbackRate = next;
+  }
+  getPlaybackRate() {
+    return this.playbackRate;
+  }
   async play(from?: number) {
+    if (!this.buffer) return;
+    let offset =
+      from !== undefined
+        ? Math.max(0, Math.min(this.buffer.duration, from))
+        : this.offset;
+    if (
+      offset >= this.buffer.duration ||
+      (this.looping && offset >= this.loopEnd)
+    )
+      offset = this.looping ? this.loopStart : 0;
+    await this.startBufferSource(offset, null, this.looping);
+  }
+  async playSlice(startSec: number, endSec: number) {
+    if (!this.buffer) return;
+    const start = Math.max(0, Math.min(this.buffer.duration, startSec));
+    const end = Math.max(start, Math.min(this.buffer.duration, endSec));
+    if (end <= start) return;
+    await this.startBufferSource(start, end, false);
+  }
+  private async startBufferSource(
+    offset: number,
+    sliceEnd: number | null,
+    loop: boolean,
+  ) {
     if (!this.buffer) return;
     const ctx = this.getContext();
     this.pause();
     const request = ++this.epoch;
     await ctx.resume();
     if (request !== this.epoch || !this.buffer) return;
-    if (from !== undefined)
-      this.offset = Math.max(0, Math.min(this.buffer.duration, from));
-    if (
-      this.offset >= this.buffer.duration ||
-      (this.looping && this.offset >= this.loopEnd)
-    )
-      this.offset = this.looping ? this.loopStart : 0;
     const s = ctx.createBufferSource();
     s.buffer = this.buffer;
-    s.loop = this.looping;
-    s.loopStart = this.loopStart;
-    s.loopEnd = this.loopEnd;
+    s.loop = loop;
+    if (loop) {
+      s.loopStart = this.loopStart;
+      s.loopEnd = this.loopEnd;
+    }
+    if (s.playbackRate) s.playbackRate.value = this.playbackRate;
     s.connect(this.gain!);
     if (this.meterSplit) s.connect(this.meterSplit);
     s.onended = () => {
@@ -100,8 +135,11 @@ export class AudioStudioPlayer {
       }
     };
     this.source = s;
+    this.offset = offset;
+    this.sliceEndTime = sliceEnd;
     this.startTime = ctx.currentTime;
-    s.start(0, this.offset);
+    if (sliceEnd !== null) s.start(0, offset, sliceEnd - offset);
+    else s.start(0, offset);
     this.playing = true;
     this.stateCallback?.(true);
     this.track();
@@ -110,6 +148,7 @@ export class AudioStudioPlayer {
     this.epoch++;
     if (!this.playing) return;
     this.offset = this.getCurrentTime();
+    this.sliceEndTime = null;
     this.stopSource();
     this.playing = false;
     this.stateCallback?.(false);
@@ -117,6 +156,7 @@ export class AudioStudioPlayer {
   }
   stop() {
     this.epoch++;
+    this.sliceEndTime = null;
     this.stopSource();
     this.playing = false;
     this.offset = 0;
@@ -137,7 +177,10 @@ export class AudioStudioPlayer {
   }
   getCurrentTime() {
     if (!this.playing || !this.ctx) return this.offset;
-    const t = this.offset + this.ctx.currentTime - this.startTime;
+    const t =
+      this.offset +
+      (this.ctx.currentTime - this.startTime) * this.playbackRate;
+    if (this.sliceEndTime !== null) return Math.min(this.sliceEndTime, t);
     if (!this.looping || t < this.loopEnd)
       return Math.min(this.buffer?.duration ?? 0, t);
     return (

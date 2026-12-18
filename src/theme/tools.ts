@@ -26,6 +26,12 @@ export const TOOLS = [
     name: "Queue on screen",
     description: "Shows the batch queue on a backlit display panel.",
   },
+  {
+    id: "slicePads",
+    name: "Slice pads & pitch",
+    description:
+      "Trigger loop slices as pads (keys 1–8) and audition pitch shifts.",
+  },
 ] as const;
 
 export type ToolId = (typeof TOOLS)[number]["id"];

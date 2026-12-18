@@ -684,6 +684,41 @@ test("Sampler and Instrument draw their own handles; Sampler puts the queue on s
   await expect(queue).toHaveClass(/queue-screen/);
 });
 
+test("Sampler slice pads trigger slices, span loop bounds, and adjust pitch", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await openAudio(page);
+  const padsRegion = page.getByRole("region", { name: "Sampler pads" });
+  await expect(padsRegion).toHaveCount(0);
+
+  await page.getByRole("button", { name: /^Theme:/ }).click();
+  await page.getByRole("radio", { name: /^Sampler/ }).check();
+  await page.keyboard.press("Escape");
+  await expect(padsRegion).toBeVisible();
+
+  await expect(padsRegion.locator(".sampler-pad")).toHaveCount(8);
+  await padsRegion.getByRole("button", { name: "4", exact: true }).click();
+  await expect(padsRegion.locator(".sampler-pad")).toHaveCount(4);
+
+  // Trigger pad 2 and crop loop to that slice (second quarter of 96000 frames).
+  await padsRegion.getByRole("button", { name: /^Pad 0?2\b/ }).click();
+  await padsRegion.getByRole("button", { name: "Loop to pad" }).click();
+  await expect(
+    page.getByRole("spinbutton", { name: "Loop start frame", exact: true }),
+  ).toHaveValue("24000");
+  await expect(
+    page.getByRole("spinbutton", { name: "Loop end frame", exact: true }),
+  ).toHaveValue("48000");
+
+  // Pitch slider changes readout and Reset restores 0 st.
+  const pitch = padsRegion.getByRole("slider", { name: /^Pitch/ });
+  await pitch.fill("5");
+  await expect(padsRegion.locator(".sampler-pitch-value")).toHaveText("+5 st");
+  await padsRegion.getByRole("button", { name: "Reset" }).click();
+  await expect(padsRegion.locator(".sampler-pitch-value")).toHaveText("0 st");
+});
+
 test("pre-redesign fixes: live loop edits, clearable numbers, rendered-format preview, page guards", async ({
   page,
 }) => {

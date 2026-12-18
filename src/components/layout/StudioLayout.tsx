@@ -6,6 +6,8 @@ export interface StudioEditorSlots {
   waveform: ReactNode;
   /** Optional loop preview, shown under the waveform. */
   loopPreview?: ReactNode;
+  /** Optional theme tools shown under the waveform (pads, signal scope). */
+  stageTools?: ReactNode;
   transport: ReactNode;
   loopBounds: ReactNode;
   exportContent: ReactNode;
@@ -50,6 +52,7 @@ export function StudioLayout({
             </div>
             {editor.waveform}
             {editor.loopPreview}
+            {editor.stageTools}
           </div>
           <div className="transport-area">{editor.transport}</div>
           <div className="inspector">

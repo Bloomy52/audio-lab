@@ -10,6 +10,7 @@ export function useStudioPlayer(
   const [looping, setLooping] = useState(true);
   const [time, setTime] = useState(0);
   const [volume, setVolume] = useState(1);
+  const [playbackRate, setPlaybackRateState] = useState(1);
   /** True while the player holds a rendered audition instead of the source. */
   const [prepared, setPrepared] = useState(false);
   const player = useRef<AudioStudioPlayer | null>(null);
@@ -33,6 +34,15 @@ export function useStudioPlayer(
     setVolume(v);
     player.current?.setVolume(v);
   }
+  function changePlaybackRate(rate: number) {
+    setPlaybackRateState(rate);
+    player.current?.setPlaybackRate(rate);
+  }
+  function playSlice(startSec: number, endSec: number) {
+    void player.current
+      ?.playSlice(startSec, endSec)
+      .catch((err) => onError(String(err)));
+  }
   return {
     player,
     playing,
@@ -41,6 +51,9 @@ export function useStudioPlayer(
     time,
     volume,
     changeVolume,
+    playbackRate,
+    changePlaybackRate,
+    playSlice,
     prepared,
     setPrepared,
     togglePlay,

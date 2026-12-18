@@ -11,6 +11,8 @@ interface Props {
   currentTimeSec: number;
   loopStartSec: number;
   loopEndSec: number;
+  slices?: readonly { startSec: number; endSec: number }[];
+  activeSlice?: number | null;
   onLoopChange: (a: number, b: number) => void;
   onSeek: (time: number) => void;
 }
@@ -19,6 +21,8 @@ export function WaveformVisualizer({
   currentTimeSec,
   loopStartSec,
   loopEndSec,
+  slices,
+  activeSlice,
   onLoopChange,
   onSeek,
 }: Props) {
@@ -112,11 +116,15 @@ export function WaveformVisualizer({
       loopEndSec,
       theme: palette,
       ruler,
+      slices,
+      activeSlice,
     });
     el.dataset.handles = palette.handle;
   }, [
     theme,
     ruler,
+    slices,
+    activeSlice,
     fontsLoaded,
     buffer,
     cache,
