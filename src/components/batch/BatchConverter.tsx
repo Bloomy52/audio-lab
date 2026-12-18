@@ -1,4 +1,5 @@
 import { useBatchQueue } from "../../hooks/useBatchQueue";
+import { useLeaveWarning } from "../../hooks/usePageGuards";
 import { useToolEnabled } from "../../hooks/useTools";
 import { FileDropzone } from "../common/FileDropzone";
 import { ExportSettings } from "../ExportSettings";
@@ -9,6 +10,7 @@ import { QueueItem } from "./QueueItem";
 /** Wires the batch queue to its parts. Placement is BatchLayout. */
 export function BatchConverter() {
   const batch = useBatchQueue();
+  useLeaveWarning(batch.queue.length > 0);
   const screen = useToolEnabled("screenQueue") ? " queue-screen" : "";
   const completed = batch.queue.filter((it) => it.status === "completed");
   return (

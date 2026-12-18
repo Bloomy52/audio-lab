@@ -4,8 +4,10 @@ import { Header } from "./components/Header";
 import { LoopStudio } from "./components/studio/LoopStudio";
 import { BatchConverter } from "./components/batch/BatchConverter";
 import { AboutDialogs } from "./components/AboutDialogs";
+import { usePreventStrayDrops } from "./hooks/usePageGuards";
 export function App() {
   const [activeTab, setActiveTab] = useState<"studio" | "batch">("studio");
+  usePreventStrayDrops();
   return (
     <div className="app">
       <Header activeTab={activeTab} onTabChange={setActiveTab} />
