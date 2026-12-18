@@ -485,3 +485,61 @@ test("built site works from a GitHub Pages-style subdirectory without external r
   await context.close();
   server.close();
 });
+
+test("themes apply to the page and waveform, persist, and stay accessible", async ({
+  page,
+}) => {
+  const AxeBuilder = (await import("@axe-core/playwright")).default;
+  // Background colour of each theme's waveform canvas (--color-wave-bg).
+  const canvasBackgrounds: Record<string, [number, number, number]> = {
+    Refined: [8, 14, 27],
+    Sampler: [26, 18, 5],
+    Instrument: [21, 26, 32],
+    Console: [17, 23, 20],
+    Loop: [17, 15, 35],
+  };
+  await page.goto("/");
+  await openAudio(page);
+  await expect(
+    page.getByRole("button", { name: "Theme: Refined" }),
+  ).toBeVisible();
+  const canvas = page.getByRole("img", { name: /Audio waveform/ });
+  for (const [name, rgb] of Object.entries(canvasBackgrounds)) {
+    await page.getByRole("button", { name: /^Theme:/ }).click();
+    await page.getByRole("radio", { name: new RegExp(`^${name}`) }).check();
+    await page.keyboard.press("Escape");
+    await expect(
+      page.getByRole("button", { name: `Theme: ${name}` }),
+    ).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-theme",
+      name.toLowerCase(),
+    );
+    // A spot between the time labels and the first channel: plain background.
+    await expect
+      .poll(() =>
+        canvas.evaluate((el: HTMLCanvasElement) => {
+          const dpr = el.width / el.getBoundingClientRect().width;
+          const [r, g, b] = el
+            .getContext("2d")!
+            .getImageData(
+              Math.round(60 * dpr),
+              Math.round(20 * dpr),
+              1,
+              1,
+            ).data;
+          return [r, g, b];
+        }),
+      )
+      .toEqual(rgb);
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(
+      results.violations
+        .filter((v) => ["serious", "critical"].includes(v.impact ?? ""))
+        .map((v) => `${name}: ${v.id}`),
+    ).toEqual([]);
+  }
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "loop");
+  await expect(page.getByRole("button", { name: "Theme: Loop" })).toBeVisible();
+});

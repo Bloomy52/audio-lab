@@ -10,15 +10,15 @@ State lives in hooks, markup in components, placement in the layout files.
 | `src/components/waveform/` | Canvas interaction, drawing, zoom controls, canvas colors |
 | `src/components/common/` | Pieces shared by both workspaces |
 | `src/hooks/` | Player, loop bounds, loading, export and batch queue logic |
-| `src/styles/` | `tokens` (colors), `base`, `controls`, `layout`, `components`, `responsive` |
+| `src/styles/` | `tokens` (default theme), `base`, `controls`, `layout`, `components`, `responsive`, `themes` |
+| `src/theme/`, `src/hooks/useTheme.ts` | The list of themes and the hook that reads and sets the active one |
 
 ## Changing the UI layout
 
 1. Rearrange slots in `components/layout/StudioLayout.tsx` or `BatchLayout.tsx`.
 2. Adjust `styles/layout.css`, and `styles/responsive.css` for small screens.
-3. Change colors in `styles/tokens.css` and `components/waveform/theme.ts`.
-   Use the semantic tokens (`--color-surface`, `--color-muted` …), not raw
-   colors, so a theme can replace them all at once.
+3. Use the semantic tokens (`--color-surface`, `--color-muted` …), not raw
+   colors, so every theme restyles the change.
 
 Hooks should not need to change for a visual redesign.
 
@@ -49,3 +49,27 @@ Buttons come in three weights: default, `.primary` (one per workspace) and
 - Clearing the bitrate or target size field turns it into `0`.
 - Nothing warns before a refresh or tab close discards the session, or stops a
   file dropped outside the dropzone from replacing the page.
+
+## Themes
+
+Five themes: Refined (default), Sampler, Instrument, Console and Loop. The
+active one is the `data-theme` attribute on `<html>`. `public/theme-init.js`
+sets it from `localStorage` before the app loads, so there is no flash of the
+default theme, and `useTheme` keeps React in step (including changes made in
+another tab). The picker is `components/ThemePicker.tsx`.
+
+- `styles/tokens.css` holds the default token values. Each theme in
+  `styles/themes.css` sets the same list, then adds its signature look with
+  rules that only restyle existing markup.
+- The waveform canvas reads `--color-wave-*`, `--color-loop-*`,
+  `--color-playhead` and `--font-ui` at draw time
+  (`components/waveform/theme.ts`) and redraws when the theme or a font
+  changes.
+- Fonts are self-hosted in `src/assets/fonts/` under the SIL Open Font
+  License; their notices are in Part 3 of `THIRD_PARTY_LICENSES.txt` (keep the
+  root and `public/` copies identical). A font downloads only when its theme
+  is active.
+- Adding a theme: add it to `theme/themes.ts`, add a `[data-theme]` block
+  with the full token list to `themes.css`, and add its canvas colour to the
+  theme test in `tests/browser/workflows.spec.ts`. Every text/background
+  pair needs a contrast of at least 4.5:1; the test runs axe in each theme.

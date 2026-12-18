@@ -1,6 +1,7 @@
 /*
- * Design tokens (theme A, "Refined"). A theme is a full set of these values.
- * Waveform canvas colors are still in components/waveform/theme.ts.
+ * Design tokens for the default theme, "Refined". Every theme in themes.css
+ * sets this same list; components use only these names. The waveform canvas
+ * reads the --color-wave-*, --color-loop-* and --color-playhead tokens.
  */
 
 :root {
@@ -35,6 +36,7 @@
   --color-accent-hover: #5eead4;
   --color-hover-border: #49c6cf;
   --color-pressed-bg: #123b40;
+  --color-pressed-text: #5eead4;
   --color-focus: #67e8f9;
   --color-link: #9fd0ff;
 
@@ -44,4 +46,16 @@
   --color-error: #fecdd3;
   --color-error-bg: #4c1020;
   --color-error-border: #9f2947;
+
+  /* Waveform canvas. */
+  --color-wave-bg: #080e1b;
+  --color-wave-grid: #1c2a42;
+  --color-wave-label: #a9b6ce;
+  --color-wave-channel-label: #d9e2f4;
+  --color-wave-1: #2dd4bf;
+  --color-wave-2: #38bdf8;
+  --color-wave-shade: rgba(3, 7, 18, 0.6);
+  --color-loop-in: #34d399;
+  --color-loop-out: #22d3ee;
+  --color-playhead: #fb7185;
 }

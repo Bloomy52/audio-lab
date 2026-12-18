@@ -361,7 +361,7 @@
 }
 
 .badge.processing {
-  color: var(--color-accent);
+  color: var(--color-pressed-text);
 }
 
 /* Messages. */
@@ -504,4 +504,84 @@ dialog pre {
     border-width: 1px 0 0;
     border-radius: 0;
   }
+}
+
+/* Theme picker: a header button and a popover of radio options. */
+.theme-button {
+  gap: 8px;
+}
+
+.swatches {
+  display: inline-flex;
+  flex: none;
+}
+
+.swatches i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--color-chrome);
+}
+
+.swatches i + i {
+  margin-left: -4px;
+}
+
+.theme-popover {
+  position: fixed;
+  inset: 60px 16px auto auto;
+  width: min(320px, calc(100vw - 32px));
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.6);
+}
+
+.theme-popover legend {
+  margin-bottom: 8px;
+  padding: 0 4px;
+}
+
+.theme-option {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.theme-option:hover {
+  background: var(--color-raised);
+}
+
+.theme-option:has(:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-raised);
+}
+
+.theme-option input {
+  accent-color: var(--color-accent);
+}
+
+.theme-option .swatches i {
+  width: 16px;
+  height: 16px;
+  box-shadow: 0 0 0 1.5px var(--color-surface);
+}
+
+.theme-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.theme-text strong {
+  font-size: 13px;
+  font-weight: 600;
 }
