@@ -30,7 +30,7 @@ SUMMARY
     Bricolage Grotesque 5.3.1 ............... OFL-1.1
 
   Audio engine (ffmpeg/ffmpeg-core.js, ffmpeg/ffmpeg-core.wasm)
-    FFmpeg 7.1 .............................. LGPL-2.1-or-later
+    FFmpeg 7.1.6 ............................ LGPL-2.1-or-later
     ffmpeg.wasm bindings .................... MIT
     LAME (libmp3lame) ....................... LGPL-2.0-or-later
     libogg 1.3.4 ............................ BSD-3-Clause
@@ -43,12 +43,18 @@ SUMMARY
 SOURCE CODE FOR LGPL COMPONENTS
 
 The audio engine statically links FFmpeg and LAME, which are licensed under
-the GNU Lesser General Public License. The exact upstream sources, the patches
-applied to them, and the complete build configuration needed to rebuild and
-relink the engine are in vendor/ffmpeg/ of the Audio Lab repository
-(see vendor/ffmpeg/AUDIO-BUILD.md):
+the GNU Lesser General Public License. Their complete source code, with the
+patches and build configuration needed to rebuild and relink the engine, is
+attached to Audio Lab releases as audio-lab-engine-sources-<version>.tar.gz:
 
-  https://github.com/Bloomy52/audio-lab/tree/main/vendor/ffmpeg
+  https://github.com/Bloomy52/audio-lab/releases
+
+The patches and build configuration are also in the repository (start with
+AUDIO-BUILD.md):
+
+  https://github.com/Bloomy52/audio-lab/tree/v0.8.0/vendor/ffmpeg
+
+Upstream sources:
 
   FFmpeg n7.1.6    https://github.com/FFmpeg/FFmpeg/tree/bfc1195a2bc9b3d88cd4d1fddfb23193a6ef08ee
   ffmpeg.wasm      https://github.com/ffmpegwasm/ffmpeg.wasm/tree/f876f907c7e9b9bf51d4ed0b913a855a63ae63fc

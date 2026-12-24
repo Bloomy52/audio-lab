@@ -6,6 +6,43 @@
   "ffmpegTag": "n7.1.6",
   "ffmpegCommit": "bfc1195a2bc9b3d88cd4d1fddfb23193a6ef08ee",
   "threading": "pthreads (FFMPEG_MT=yes)",
+  "sources": [
+    {
+      "dir": "ffmpeg.wasm",
+      "repo": "https://github.com/ffmpegwasm/ffmpeg.wasm.git",
+      "commit": "f876f907c7e9b9bf51d4ed0b913a855a63ae63fc"
+    },
+    {
+      "dir": "FFmpeg",
+      "repo": "https://github.com/FFmpeg/FFmpeg.git",
+      "commit": "bfc1195a2bc9b3d88cd4d1fddfb23193a6ef08ee"
+    },
+    {
+      "dir": "lame",
+      "repo": "https://github.com/ffmpegwasm/lame.git",
+      "commit": "2badea1974ae36cb8312afe99cff1e6b3b5decee"
+    },
+    {
+      "dir": "Ogg",
+      "repo": "https://github.com/ffmpegwasm/Ogg.git",
+      "commit": "bada45718453ac27b56773ae663f7e65112f6a6e"
+    },
+    {
+      "dir": "vorbis",
+      "repo": "https://github.com/ffmpegwasm/vorbis.git",
+      "commit": "7798164043197d7e33f02de4353ce2aa5b248225"
+    },
+    {
+      "dir": "opus",
+      "repo": "https://github.com/ffmpegwasm/opus.git",
+      "commit": "e85ed7726db5d677c9c0677298ea0cb9c65bdd23"
+    },
+    {
+      "dir": "zlib",
+      "repo": "https://github.com/ffmpegwasm/zlib.git",
+      "commit": "cacf7f1d4e3d44d871b605da3b647f07d718623f"
+    }
+  ],
   "files": {
     "ffmpeg-core.js": "83969dbc781176d8b83199b71e0d350a3fb4dff671272df8962ae53a11460a17",
     "ffmpeg-core.wasm": "e96739b6e4fb7e744324073f46ceb62c020a93351e13c564afeae6090267c19d"

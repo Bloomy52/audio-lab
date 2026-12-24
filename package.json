@@ -15,7 +15,8 @@
     "sync:engine": "node scripts/sync-engine.mjs",
     "prebuild": "npm run sync:engine",
     "predev": "npm run sync:engine",
-    "package:local": "npm run build && node scripts/package-local.mjs"
+    "package:local": "npm run build && node scripts/package-local.mjs",
+    "package:sources": "node scripts/package-engine-sources.mjs"
   },
   "dependencies": {
     "@ffmpeg/ffmpeg": "^0.12.15",
