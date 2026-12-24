@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
-# DRAFT, UNTESTED: audio-only FFmpeg configure flags for a custom @ffmpeg/core build.
-#
-# Intended to replace the component flags in the ffmpeg.wasm build script of your fork.
-# Keep your fork's existing Emscripten/cross-compile flags (--target-os, --arch,
-# --enable-cross-compile, --disable-asm, etc.) alongside these.
+# Audio-only FFmpeg configure flags for the bundled core. The patched ffmpeg.wasm
+# build script (build/ffmpeg.sh) uses these; see AUDIO-BUILD.md.
 #
 # Licensing guard rails: do NOT add --enable-gpl, --enable-nonfree, --enable-libx264,
 # or --enable-libfdk_aac. Without them the build should be LGPL, not GPL.

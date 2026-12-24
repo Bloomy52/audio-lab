@@ -64,8 +64,11 @@ Ignore `ffmpeg-core.worker.mjs`. Emscripten 3.1.61 starts pthread workers from
 Copy the browser `ffmpeg-core.js`, the Node `ffmpeg-core.js` (renamed
 `ffmpeg-core.node.js`) and `ffmpeg-core.wasm` into `vendor/ffmpeg/`, and update
 their SHA-256 hashes in `manifest.json`. Keep the build configuration and source
-references aligned with the replacement binaries. From the Audio Lab repository
-root, run:
+references aligned with the replacement binaries: the `sources` commits in
+`manifest.json`, the table below, and the versions and links in both
+`THIRD_PARTY_LICENSES.txt` files and `public/ffmpeg/NOTICE.md`. Their
+`vendor/ffmpeg` links name the first release tag that ships the core. From the
+Audio Lab repository root, run:
 
 ```bash
 npm run sync:engine
@@ -76,6 +79,14 @@ npm run test:browser
 
 The sync script checks the hashes before copying the browser core and wasm to
 `public/ffmpeg/`. Development and production builds run that script automatically.
+
+## Source archive
+
+The LGPL requires offering the complete FFmpeg and LAME source with the
+binaries. `npm run package:sources` downloads every commit listed under `sources`
+in `manifest.json` and packs them with this directory's patches and build files
+into `artifacts/audio-lab-engine-sources-<tag>.tar.gz`. The release workflow
+attaches that archive to each GitHub release.
 
 ## Changes to the FFmpeg command-line sources
 
